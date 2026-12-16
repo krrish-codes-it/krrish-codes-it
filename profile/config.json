@@ -1,9 +1,9 @@
 {
   "username": "krrish-codes-it",
   "fullName": "Krrish Raj",
-  "headerName": "Krrish",
+  "headerName": "KRRISH",
   "role": "B.Tech CS & AI @ Newton School of Technology, Rishihood University | Full-Stack & AI Builder",
-  "tagline": "Full-Stack & AI Builder · 1NE FLEET · SIH & Hackathon Enthusiast",
+  "tagline": "KRRISH RAJ · Full-Stack & AI Systems Builder · Creator of 1NE FLEET",
   "location": "Sonipat, Delhi NCR · India",
   "email": "krrishska@gmail.com",
   "education": {
@@ -19,28 +19,28 @@
     {
       "num": "01",
       "name": "1NE FLEET (OneFleet)",
-      "summary": "Student ride-sharing & real-time cab fare aggregator (Capacitor 8 + Convex Cloud, phone-local Uber bridge, OSRM routing, E2EE campus chat, Obsidian Orange UI)",
+      "summary": "Student ride-sharing & real-time cab fare aggregator built with Capacitor 8 & Convex Cloud — phone-local Uber bridge (zero server leak), OSRM road snapping, luggage/seat sync, E2EE campus chat & Obsidian UI",
       "repoLabel": "Private repository",
-      "highlight": "Campus Pooling · Android"
+      "highlight": "Campus Mobility · Android"
     },
     {
       "num": "02",
       "name": "KisanQueue",
-      "summary": "Smart India Hackathon (SIH26032) farmer procurement management system (FastAPI, SQLAlchemy, SQLite, JWT RBAC, Swagger/OpenAPI)",
+      "summary": "Smart India Hackathon (SIH26032) farmer procurement system streamlining mandi slots & workflows with FastAPI, SQLAlchemy ORM, SQLite, JWT RBAC & Swagger/OpenAPI docs",
       "repoLabel": "Private / SIH prototype",
       "highlight": "SIH26032 · Consumer Affairs"
     },
     {
       "num": "03",
       "name": "DocDrift",
-      "summary": "AI-assisted documentation drift detection led as Team Lead @ BIG 4 (Krrish Raj, Kushal Singla, Saksham Bist, Rudra Sharma)",
+      "summary": "AI-assisted documentation drift detector led as Team Lead @ BIG 4 (Krrish Raj, Kushal Singla, Saksham Bist, Rudra Sharma) keeping engineering docs synced with code",
       "repoLabel": "Hackathon prototype",
       "highlight": "Team Lead · BIG 4"
     },
     {
       "num": "04",
       "name": "School Portal",
-      "summary": "Multi-page school web portal featuring login, dashboard & profile pages built with incremental Git collaboration",
+      "summary": "Multi-page school web portal featuring login, dashboard & profile modules built with clean HTML5 & incremental Git collaboration",
       "repoLabel": "Private / Learning build",
       "highlight": "HTML5 · Git Workflow"
     }
@@ -49,7 +49,7 @@
     {
       "num": "01",
       "name": "Quick-Apps (QuickBuy 10M)",
-      "summary": "Real-time quick-commerce price comparison & multi-cart aggregator across Blinkit, Zepto, Instamart, Flipkart Minutes & BB Now (19/19 tests)",
+      "summary": "Real-time quick-commerce price comparison & multi-cart aggregator across Blinkit, Zepto, Instamart, Flipkart Minutes & BB Now (19/19 tests passing)",
       "repo": "github.com/krrish-codes-it/Quick-Apps",
       "url": "https://github.com/krrish-codes-it/Quick-Apps",
       "stack": "Next.js 16 · TypeScript"
@@ -65,7 +65,7 @@
     {
       "num": "03",
       "name": "BUTTERFLY-ARTWORK",
-      "summary": "Glowing neon pink butterfly heart-tunnel Flask web app with background music & Python Pygame suite",
+      "summary": "Glowing neon pink butterfly heart-tunnel Flask web app with background audio & Python Pygame suite",
       "repo": "github.com/krrish-codes-it/BUTTERFLY-ARTWORK",
       "url": "https://github.com/krrish-codes-it/BUTTERFLY-ARTWORK",
       "stack": "JavaScript · Python · Flask"
@@ -73,7 +73,7 @@
     {
       "num": "04",
       "name": "LILIES-FOR-AISHAAA",
-      "summary": "Interactive 3D WebGL blooming lilies experience optimized for 60 FPS on mobile",
+      "summary": "Interactive 3D WebGL blooming lilies experience tuned for silky 60 FPS on mobile",
       "repo": "github.com/krrish-codes-it/LILIES-FOR-AISHAAA",
       "url": "https://github.com/krrish-codes-it/LILIES-FOR-AISHAAA",
       "stack": "HTML5 · WebGL"
@@ -150,18 +150,18 @@
   ],
   "colors": {
     "light": {
-      "card": "#FBF3EC",
-      "border": "#EAD3CC",
-      "text": "#1E0B0C",
-      "secondary": "#7A5E5A",
-      "levels": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
+      "card": "#F8F5FF",
+      "border": "#DDD0F8",
+      "text": "#170B2B",
+      "secondary": "#6B5B8A",
+      "levels": ["#ECE4FC", "#D8B4FE", "#A855F7", "#7C3AED", "#4C1D95"]
     },
     "dark": {
-      "card": "#0D090A",
-      "border": "#2E1A1C",
-      "text": "#FBF3EC",
-      "secondary": "#A98F8B",
-      "levels": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
+      "card": "#0C0814",
+      "border": "#3A2264",
+      "text": "#F7F3FF",
+      "secondary": "#B2A3CE",
+      "levels": ["#1B1130", "#4C1D95", "#7C3AED", "#A855F7", "#D8B4FE"]
     }
   }
 }

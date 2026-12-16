@@ -84,8 +84,8 @@ function buildHtml(config, ghData) {
       --border: #30363d;
       --text: #e6edf3;
       --muted: #8b949e;
-      --link: #4493f8;
-      --accent: #f78166;
+      --link: #c084fc;
+      --accent: #a855f7;
       --btn-bg: #21262d;
     }
     :root[data-theme="light"] {
@@ -96,8 +96,8 @@ function buildHtml(config, ghData) {
       --border: #d0d7de;
       --text: #1f2328;
       --muted: #656d76;
-      --link: #0969da;
-      --accent: #e1141a;
+      --link: #6d28d9;
+      --accent: #7c3aed;
       --btn-bg: #f6f8fa;
     }
     * { box-sizing: border-box; }
