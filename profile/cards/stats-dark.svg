@@ -55,13 +55,12 @@
   <rect class="sq drop-blk" x="64" y="188" width="66" height="14" rx="3" fill="#E1141A" style="animation-delay:0.32s"/>
   <rect class="sq drop-blk" x="64" y="170" width="66" height="14" rx="3" fill="#E1141A" style="animation-delay:0.40s"/>
   <rect class="sq drop-blk" x="64" y="152" width="66" height="14" rx="3" fill="#FF5A5E" style="animation-delay:0.48s"/>
-  <text class="num-pop" x="97" y="144" text-anchor="middle" font-size="16" font-weight="700" fill="#FBF3EC" style="animation-delay:0.66s">46</text>
+  <text class="num-pop" x="97" y="144" text-anchor="middle" font-size="16" font-weight="700" fill="#FBF3EC" style="animation-delay:0.66s">45</text>
   <text x="97" y="300" text-anchor="middle" font-size="12" font-weight="400" fill="#A98F8B">Commits</text>
   <rect class="sq drop-blk" x="172" y="260" width="66" height="14" rx="3" fill="#5A0D12" style="animation-delay:0.22s"/>
   <rect class="sq drop-blk" x="172" y="242" width="66" height="14" rx="3" fill="#9A1218" style="animation-delay:0.30s"/>
-  <rect class="sq drop-blk" x="172" y="224" width="66" height="14" rx="3" fill="#E1141A" style="animation-delay:0.38s"/>
-  <rect class="sq drop-blk" x="172" y="206" width="66" height="14" rx="3" fill="#FF5A5E" style="animation-delay:0.46s"/>
-  <text class="num-pop" x="205" y="198" text-anchor="middle" font-size="16" font-weight="700" fill="#FBF3EC" style="animation-delay:0.64s">7</text>
+  <rect class="sq drop-blk" x="172" y="224" width="66" height="14" rx="3" fill="#FF5A5E" style="animation-delay:0.38s"/>
+  <text class="num-pop" x="205" y="216" text-anchor="middle" font-size="16" font-weight="700" fill="#FBF3EC" style="animation-delay:0.56s">5</text>
   <text x="205" y="300" text-anchor="middle" font-size="12" font-weight="400" fill="#A98F8B">PRs</text>
   <rect class="sq drop-blk" x="280" y="260" width="66" height="14" rx="3" fill="#24100F" style="animation-delay:0.44s"/>
   <text class="num-pop" x="313" y="252" text-anchor="middle" font-size="16" font-weight="700" fill="#FBF3EC" style="animation-delay:0.62s">0</text>
