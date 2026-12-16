@@ -233,8 +233,9 @@ const server = http.createServer(async (req, res) => {
       } catch {
         ghData = null;
       }
+      const html = buildHtml(config, ghData);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(buildHtml(config, ghData));
+      res.end(html);
       return;
     }
 
@@ -257,7 +258,9 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404);
     res.end('Not found');
   } catch (err) {
-    res.writeHead(500);
+    if (!res.headersSent) {
+      res.writeHead(500);
+    }
     res.end(err.message);
   }
 });
