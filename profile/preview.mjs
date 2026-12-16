@@ -23,42 +23,36 @@ function renderReadmeStack(mode, config) {
     `<img src="/profile/cards/${name}-${mode}.svg" alt="${name}" style="width:${width};display:inline-block;vertical-align:top;border-radius:8px;">`;
 
   const privRows = config.privateProjects
-    .map(
-      (p) =>
-        `<tr><td>${p.num}</td><td><strong>${p.name}</strong> — ${p.summary}</td><td><code>${p.repoLabel}</code></td><td>${p.highlight}</td></tr>`
-    )
+    .map((p) => `<tr><td>${p.num}</td><td><strong>${p.name}</strong> — ${p.summary}</td><td><code>${p.repoLabel}</code></td><td>${p.highlight}</td></tr>`)
     .join('');
 
   const pubRows = config.publicProjects
-    .map(
-      (p) =>
-        `<tr><td>${p.num}</td><td><strong>${p.name}</strong> — ${p.summary}</td><td><a href="${p.url}" target="_blank">${p.repo}</a></td><td>${p.stack}</td></tr>`
-    )
+    .map((p) => `<tr><td>${p.num}</td><td><strong>${p.name}</strong> — ${p.summary}</td><td><a href="${p.url}" target="_blank">${p.repo}</a></td><td>${p.stack}</td></tr>`)
     .join('');
 
   return `
-  <div class="readme-stack" style="display:flex;flex-direction:column;gap:14px;">
-    ${img('hero', '100%')}
-    <div style="display:flex;justify-content:space-between;gap:2%;">
-      ${img('portrait', '49%')}
-      ${img('neofetch', '49%')}
-    </div>
-    ${img('banner-built', '100%')}
-    ${renderTable('Featured private projects', ['#', 'Project', 'Repository', 'Highlight'], privRows)}
-    ${renderTable('Public repositories', ['#', 'Project', 'Repository', 'Stack'], pubRows)}
-    ${img('banner-arsenal', '100%')}
-    ${img('arsenal', '100%')}
-    ${img('banner-builder', '100%')}
-    ${img('builder', '100%')}
-    ${img('banner-education', '100%')}
-    ${img('education', '100%')}
-    ${img('banner-stats', '100%')}
+  <div class="readme-stack" style="display:flex;flex-direction:column;gap:12px;">
+    ${img('header', '100%')}
+    ${img('about', '100%')}
+    ${img('milestones', '100%')}
+    ${img('stack', '100%')}
     <div style="display:flex;justify-content:space-between;gap:2%;">
       ${img('stats', '49%')}
       ${img('languages', '49%')}
     </div>
     ${img('streak', '100%')}
-    <div style="display:flex;justify-content:space-between;gap:2.6%;">
+    ${img('projects-heading', '100%')}
+    <div style="display:flex;justify-content:space-between;gap:2%;">
+      <a href="${config.projects[0].url}" target="_blank" style="width:49%;display:block;">${img('project-1', '100%')}</a>
+      <a href="${config.projects[1].url}" target="_blank" style="width:49%;display:block;">${img('project-2', '100%')}</a>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:2%;">
+      <a href="${config.projects[2].url}" target="_blank" style="width:49%;display:block;">${img('project-3', '100%')}</a>
+      <a href="${config.projects[3].url}" target="_blank" style="width:49%;display:block;">${img('project-4', '100%')}</a>
+    </div>
+    ${renderTable('Featured private projects', ['#', 'Project', 'Repository', 'Highlight'], privRows)}
+    ${renderTable('Public repositories', ['#', 'Project', 'Repository', 'Stack'], pubRows)}
+    <div style="display:flex;justify-content:space-between;gap:2.6%;margin-top:8px;">
       ${config.links.slice(0, 4).map((l, i) => `<a href="${l.url}" target="_blank" style="width:23%;display:block;">${img(`link-${i + 1}`, '100%')}</a>`).join('\n      ')}
     </div>
     ${img('footer', '100%')}
@@ -77,92 +71,38 @@ function buildHtml(config, ghData) {
   <title>${config.username} (${config.fullName}) · GitHub Profile Preview</title>
   <style>
     :root[data-theme="dark"] {
-      --bg: #0d1117;
-      --header-bg: #010409;
-      --card-bg: #0d1117;
-      --subtle-bg: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --link: #c084fc;
-      --accent: #a855f7;
-      --btn-bg: #21262d;
+      --bg: #0d1117; --header-bg: #010409; --card-bg: #0d1117; --subtle-bg: #161b22;
+      --border: #30363d; --text: #e6edf3; --muted: #8b949e; --link: #c084fc; --accent: #a855f7; --btn-bg: #21262d;
     }
     :root[data-theme="light"] {
-      --bg: #ffffff;
-      --header-bg: #f6f8fa;
-      --card-bg: #ffffff;
-      --subtle-bg: #f6f8fa;
-      --border: #d0d7de;
-      --text: #1f2328;
-      --muted: #656d76;
-      --link: #6d28d9;
-      --accent: #7c3aed;
-      --btn-bg: #f6f8fa;
+      --bg: #ffffff; --header-bg: #f6f8fa; --card-bg: #ffffff; --subtle-bg: #f6f8fa;
+      --border: #d0d7de; --text: #1f2328; --muted: #656d76; --link: #6d28d9; --accent: #7c3aed; --btn-bg: #f6f8fa;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-    }
-    .gh-topbar {
-      background: var(--header-bg);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+    .gh-topbar { background: var(--header-bg); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
     .gh-brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; }
     .gh-nav { display: flex; gap: 20px; font-size: 13px; color: var(--muted); }
     .gh-nav span.active { color: var(--text); font-weight: 600; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
-    .theme-btn {
-      background: var(--btn-bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .layout {
-      max-width: 1240px; margin: 28px auto; padding: 0 24px 64px;
-      display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start;
-    }
+    .theme-btn { background: var(--btn-bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .layout { max-width: 1240px; margin: 28px auto; padding: 0 24px 64px; display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start; }
     @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
     .sidebar { display: flex; flex-direction: column; gap: 14px; }
-    .avatar {
-      width: 260px; height: 260px; border-radius: 50%;
-      border: 2px solid var(--border); object-fit: cover; background: var(--subtle-bg);
-    }
+    .avatar { width: 260px; height: 260px; border-radius: 50%; border: 2px solid var(--border); object-fit: cover; background: var(--subtle-bg); }
     .name-h1 { font-size: 24px; font-weight: 700; margin: 4px 0 0; }
     .handle-h2 { font-size: 18px; font-weight: 300; color: var(--muted); margin: 0; }
     .bio { font-size: 14px; line-height: 1.5; margin: 4px 0; }
     .meta-list { display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--muted); }
     .meta-list strong { color: var(--text); }
-    .readme-box {
-      border: 1px solid var(--border); border-radius: 8px;
-      background: var(--card-bg); padding: 22px;
-    }
-    .readme-header {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px; color: var(--muted); margin-bottom: 14px;
-      display: flex; justify-content: space-between;
-    }
-    .gh-table {
-      width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.45;
-    }
-    .gh-table th, .gh-table td {
-      border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top;
-    }
+    .readme-box { border: 1px solid var(--border); border-radius: 8px; background: var(--card-bg); padding: 22px; }
+    .readme-header { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); margin-bottom: 14px; display: flex; justify-content: space-between; }
+    .gh-table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; }
+    .gh-table th, .gh-table td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
     .gh-table th { background: var(--subtle-bg); font-weight: 600; }
     .gh-table tr:nth-child(2n) td { background: rgba(127,127,127,0.04); }
     .gh-table a { color: var(--link); text-decoration: none; }
     .gh-table a:hover { text-decoration: underline; }
-    .gh-table code {
-      background: var(--subtle-bg); padding: 2px 6px; border-radius: 4px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
-    }
+    .gh-table code { background: var(--subtle-bg); padding: 2px 6px; border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
     .mode-panel { display: none; }
     html[data-theme="dark"] .mode-dark { display: block; }
     html[data-theme="light"] .mode-light { display: block; }
@@ -202,7 +142,7 @@ function buildHtml(config, ghData) {
     <section class="readme-box">
       <div class="readme-header">
         <span>${config.username} / README.md</span>
-        <span>Public Repositories Only · Animated Terminal &amp; Square Cards</span>
+        <span>Purple Contribution-Square Cards · Public Repos Only</span>
       </div>
       <div class="mode-panel mode-dark">${renderReadmeStack('dark', config)}</div>
       <div class="mode-panel mode-light">${renderReadmeStack('light', config)}</div>
@@ -258,9 +198,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404);
     res.end('Not found');
   } catch (err) {
-    if (!res.headersSent) {
-      res.writeHead(500);
-    }
+    if (!res.headersSent) res.writeHead(500);
     res.end(err.message);
   }
 });

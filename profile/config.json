@@ -2,105 +2,67 @@
   "username": "krrish-codes-it",
   "fullName": "Krrish Raj",
   "headerName": "KRRISH",
-  "role": "B.Tech CS & AI @ Newton School of Technology, Rishihood University | Full-Stack & AI Builder",
-  "tagline": "KRRISH RAJ · Full-Stack & AI Systems Builder · Creator of 1NE FLEET",
+  "role": "B.Tech CS & AI · Newton School of Technology, Rishihood Univ.",
+  "tagline": "Full-Stack & AI Builder · 1NE FLEET · SIH & Hackathon Enthusiast",
   "location": "Sonipat, Delhi NCR · India",
   "email": "krrishska@gmail.com",
   "education": {
     "institute": "Newton School of Technology (NST)",
     "university": "Rishihood University",
-    "degree": "B.Tech in Computer Science & Artificial Intelligence",
-    "status": "1st Year",
-    "philosophy": "Build. Learn. Experiment. Improve. Repeat.",
-    "quote": "Technology is not just about writing code; it is about creating solutions that make a difference."
+    "degree": "B.Tech – Computer Science & AI",
+    "philosophy": "Build. Learn. Experiment. Improve. Repeat."
   },
-  "avatar": "profile/avatar.jpg",
-  "privateProjects": [
+  "interests": [
+    "AI & Machine Learning",
+    "Backend & APIs",
+    "Full-Stack Apps",
+    "Python & SQL",
+    "DSA & Systems",
+    "Product Building"
+  ],
+  "achievements": [
     {
-      "num": "01",
-      "name": "1NE FLEET (OneFleet)",
-      "summary": "Student ride-sharing & real-time cab fare aggregator built with Capacitor 8 & Convex Cloud — phone-local Uber bridge (zero server leak), OSRM road snapping, luggage/seat sync, E2EE campus chat & Obsidian UI",
-      "repoLabel": "Private repository",
-      "highlight": "Campus Mobility · Android"
+      "title": "Zerodha Varsity Quizathon — 2nd Prize",
+      "detail": "Won ₹9,100 prize money · Analytical & financial challenge",
+      "badge": "₹9,100"
     },
     {
-      "num": "02",
-      "name": "KisanQueue",
-      "summary": "Smart India Hackathon (SIH26032) farmer procurement system streamlining mandi slots & workflows with FastAPI, SQLAlchemy ORM, SQLite, JWT RBAC & Swagger/OpenAPI docs",
-      "repoLabel": "Private / SIH prototype",
-      "highlight": "SIH26032 · Consumer Affairs"
+      "title": "SIH26032 — Farmer Procurement (KisanQueue)",
+      "detail": "Dept. of Consumer Affairs · FastAPI + SQLAlchemy + JWT",
+      "badge": "SIH"
     },
     {
-      "num": "03",
-      "name": "DocDrift",
-      "summary": "AI-assisted documentation drift detector led as Team Lead @ BIG 4 (Krrish Raj, Kushal Singla, Saksham Bist, Rudra Sharma) keeping engineering docs synced with code",
-      "repoLabel": "Hackathon prototype",
-      "highlight": "Team Lead · BIG 4"
-    },
-    {
-      "num": "04",
-      "name": "School Portal",
-      "summary": "Multi-page school web portal featuring login, dashboard & profile modules built with clean HTML5 & incremental Git collaboration",
-      "repoLabel": "Private / Learning build",
-      "highlight": "HTML5 · Git Workflow"
+      "title": "SIH26187 & SIH26003 — Ideation Tracks",
+      "detail": "Border Surveillance (MHA) & Dementia Care (DoNER)",
+      "badge": "SIH"
     }
   ],
-  "publicProjects": [
+  "avatar": "profile/avatar.jpg",
+  "about": [
     {
-      "num": "01",
-      "name": "Quick-Apps (QuickBuy 10M)",
-      "summary": "Real-time quick-commerce price comparison & multi-cart aggregator across Blinkit, Zepto, Instamart, Flipkart Minutes & BB Now (19/19 tests passing)",
-      "repo": "github.com/krrish-codes-it/Quick-Apps",
-      "url": "https://github.com/krrish-codes-it/Quick-Apps",
-      "stack": "Next.js 16 · TypeScript"
+      "ref": "HEAD -> main",
+      "date": "Now",
+      "message": "feat(1ne-fleet): Capacitor 8 campus ride pooling, Uber bridge & E2EE chat"
     },
     {
-      "num": "02",
-      "name": "LLM Tokenization & Networking Lab",
-      "summary": "Systems & AI networking pipeline and tokenization experimentation workspace",
-      "repo": "github.com/krrish-codes-it/s-and-ai-networking-and-pipline",
-      "url": "https://github.com/krrish-codes-it/s-and-ai-networking-and-pipline",
-      "stack": "TypeScript · Vite"
+      "ref": "",
+      "date": "This week",
+      "message": "learn(cs-ai): Python, FastAPI, SQLAlchemy, DSA, AI/ML & databases"
     },
     {
-      "num": "03",
-      "name": "BUTTERFLY-ARTWORK",
-      "summary": "Glowing neon pink butterfly heart-tunnel Flask web app with background audio & Python Pygame suite",
-      "repo": "github.com/krrish-codes-it/BUTTERFLY-ARTWORK",
-      "url": "https://github.com/krrish-codes-it/BUTTERFLY-ARTWORK",
-      "stack": "JavaScript · Python · Flask"
+      "ref": "",
+      "date": "Last month",
+      "message": "ship(hackathons): DocDrift (Lead @ BIG 4), KisanQueue & QuickBuy 10M"
     },
     {
-      "num": "04",
-      "name": "LILIES-FOR-AISHAAA",
-      "summary": "Interactive 3D WebGL blooming lilies experience tuned for silky 60 FPS on mobile",
-      "repo": "github.com/krrish-codes-it/LILIES-FOR-AISHAAA",
-      "url": "https://github.com/krrish-codes-it/LILIES-FOR-AISHAAA",
-      "stack": "HTML5 · WebGL"
+      "ref": "",
+      "date": "Nov 2026",
+      "message": "award(zerodha): secured 2nd prize (₹9,100) at Zerodha Varsity Quizathon"
     },
     {
-      "num": "05",
-      "name": "Flowers-for-Aishaaa-coded-by-Krrish",
-      "summary": "Pointillism lily artwork built with Python NumPy/Pygame & zero-lag mobile web edition",
-      "repo": "github.com/krrish-codes-it/Flowers-for-Aishaaa-coded-by-Krrish",
-      "url": "https://github.com/krrish-codes-it/Flowers-for-Aishaaa-coded-by-Krrish",
-      "stack": "Python · NumPy · Pygame"
-    },
-    {
-      "num": "06",
-      "name": "butterfly",
-      "summary": "Procedural neon butterfly heart-tunnel generative artwork in Pygame & HTML5 Canvas",
-      "repo": "github.com/krrish-codes-it/butterfly",
-      "url": "https://github.com/krrish-codes-it/butterfly",
-      "stack": "Python · Canvas"
-    },
-    {
-      "num": "07",
-      "name": "first-contributions",
-      "summary": "Open-source pull request & collaborative Git workflow contribution",
-      "repo": "github.com/krrish-codes-it/first-contributions",
-      "url": "https://github.com/krrish-codes-it/first-contributions",
-      "stack": "Git · Open Source"
+      "ref": "",
+      "date": "Sep 2026",
+      "message": "init(nst): B.Tech CS & AI at Newton School of Technology, Rishihood Univ."
     }
   ],
   "stack": [
@@ -119,8 +81,98 @@
     { "name": "Convex", "slug": "convex" },
     { "name": "Git", "slug": "git" },
     { "name": "GitHub", "slug": "github" },
-    { "name": "VS Code", "slug": "vscode" },
-    { "name": "Zsh", "slug": "zsh" }
+    { "name": "VS Code", "slug": "vscode" }
+  ],
+  "projects": [
+    {
+      "name": "1NE FLEET (OneFleet)",
+      "url": "https://github.com/krrish-codes-it",
+      "description": "Private campus ride-sharing & live cab fare aggregator built with Capacitor 8 & Convex Cloud. Runs an isolated phone-local Uber bridge (zero server leak), OSRM road snapping, luggage & seat tracking, expense splitting & E2EE chat.",
+      "language": "JavaScript",
+      "languageColor": "#F1E05A",
+      "tags": ["Capacitor 8", "Convex Cloud", "Private"]
+    },
+    {
+      "name": "Quick-Apps (QuickBuy 10M)",
+      "url": "https://github.com/krrish-codes-it/Quick-Apps",
+      "description": "Real-time quick-commerce price comparison & multi-cart aggregator across Blinkit, Zepto, Instamart, Flipkart Minutes & BB Now with dynamic pincode geocoding, saved baskets & 19/19 passing tests.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["Next.js 16", "Tailwind v4", "19/19 Tests"]
+    },
+    {
+      "name": "KisanQueue",
+      "url": "https://github.com/krrish-codes-it?tab=repositories",
+      "description": "Smart India Hackathon (SIH26032) farmer procurement management system streamlining mandi queues & slot booking with FastAPI REST APIs, SQLAlchemy ORM, SQLite, JWT RBAC & Swagger docs.",
+      "language": "Python",
+      "languageColor": "#3572A5",
+      "tags": ["SIH26032", "FastAPI", "JWT + SQLite"]
+    },
+    {
+      "name": "DocDrift",
+      "url": "https://github.com/krrish-codes-it?tab=repositories",
+      "description": "Hackathon project led as Team Lead of BIG 4 (Krrish Raj, Kushal Singla, Saksham Bist, Rudra Sharma) detecting documentation drift against codebases using AI-assisted analysis.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["Team Lead", "BIG 4", "AI Analysis"]
+    }
+  ],
+  "privateProjects": [
+    {
+      "num": "01",
+      "name": "1NE FLEET (OneFleet)",
+      "summary": "Campus ride-sharing & real-time cab fare aggregator (Capacitor 8 + Convex Cloud, phone-local Uber bridge, OSRM routing, E2EE chat)",
+      "repoLabel": "Private repository",
+      "highlight": "Campus Mobility · Android"
+    },
+    {
+      "num": "02",
+      "name": "KisanQueue",
+      "summary": "SIH26032 farmer procurement system (Python, FastAPI, SQLAlchemy, SQLite, JWT RBAC, Swagger/OpenAPI)",
+      "repoLabel": "Private / SIH prototype",
+      "highlight": "SIH26032 · Consumer Affairs"
+    },
+    {
+      "num": "03",
+      "name": "DocDrift",
+      "summary": "AI-assisted documentation drift detection led as Team Lead @ BIG 4 (Krrish, Kushal, Saksham, Rudra)",
+      "repoLabel": "Hackathon prototype",
+      "highlight": "Team Lead · BIG 4"
+    }
+  ],
+  "publicProjects": [
+    {
+      "num": "01",
+      "name": "Quick-Apps (QuickBuy 10M)",
+      "summary": "Quick-commerce price & multi-cart aggregator across Blinkit, Zepto, Instamart & BB Now (19/19 tests)",
+      "repo": "github.com/krrish-codes-it/Quick-Apps",
+      "url": "https://github.com/krrish-codes-it/Quick-Apps",
+      "stack": "Next.js 16 · TypeScript"
+    },
+    {
+      "num": "02",
+      "name": "LLM Tokenization & Networking Lab",
+      "summary": "Systems & AI networking pipeline and tokenization lab",
+      "repo": "github.com/krrish-codes-it/s-and-ai-networking-and-pipline",
+      "url": "https://github.com/krrish-codes-it/s-and-ai-networking-and-pipline",
+      "stack": "TypeScript · Vite"
+    },
+    {
+      "num": "03",
+      "name": "BUTTERFLY-ARTWORK",
+      "summary": "Neon pink butterfly heart-tunnel Flask web app & Python Pygame suite",
+      "repo": "github.com/krrish-codes-it/BUTTERFLY-ARTWORK",
+      "url": "https://github.com/krrish-codes-it/BUTTERFLY-ARTWORK",
+      "stack": "JavaScript · Python"
+    },
+    {
+      "num": "04",
+      "name": "LILIES-FOR-AISHAAA",
+      "summary": "Interactive 3D WebGL blooming lilies bouquet (60 FPS mobile)",
+      "repo": "github.com/krrish-codes-it/LILIES-FOR-AISHAAA",
+      "url": "https://github.com/krrish-codes-it/LILIES-FOR-AISHAAA",
+      "stack": "HTML5 · WebGL"
+    }
   ],
   "links": [
     {
@@ -154,14 +206,16 @@
       "border": "#DDD0F8",
       "text": "#170B2B",
       "secondary": "#6B5B8A",
-      "levels": ["#ECE4FC", "#D8B4FE", "#A855F7", "#7C3AED", "#4C1D95"]
+      "levels": ["#ECE4FC", "#D8B4FE", "#A855F7", "#7C3AED", "#4C1D95"],
+      "portrait": ["#ECE4FC", "#EFE7FE", "#D8B4FE", "#C084FC", "#A855F7", "#7C3AED", "#4C1D95"]
     },
     "dark": {
       "card": "#0C0814",
-      "border": "#3A2264",
+      "border": "#351F5E",
       "text": "#F7F3FF",
       "secondary": "#B2A3CE",
-      "levels": ["#1B1130", "#4C1D95", "#7C3AED", "#A855F7", "#D8B4FE"]
+      "levels": ["#1B1130", "#4C1D95", "#7C3AED", "#A855F7", "#D8B4FE"],
+      "portrait": ["#1B1130", "#321663", "#4C1D95", "#6D28D9", "#7C3AED", "#A855F7", "#D8B4FE"]
     }
   }
 }

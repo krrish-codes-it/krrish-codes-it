@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import * as simpleIcons from 'simple-icons';
@@ -59,6 +60,18 @@ function buildSampleData(username) {
   };
 }
 
+// 5x7 uppercase pixel font for KRRISH in the contribution-square grid
+const PIXEL_FONT_5X7 = {
+  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
+  S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  J: ['00111', '00010', '00010', '00010', '10010', '10010', '01100'],
+  ' ': ['000', '000', '000', '000', '000', '000', '000'],
+};
+
 const CUSTOM_ICONS = {
   vscode: {
     path: 'M17.5 2.5L9.2 10.2 4.6 6.7 2.5 7.8v8.4l2.1 1.1 4.6-3.5 8.3 7.7 4-1.9V4.4l-4-1.9zm0 4.3v10.4L11.7 12l5.8-5.2z',
@@ -73,7 +86,7 @@ for (const key of Object.keys(simpleIcons)) {
   }
 }
 
-function getIconSvg(slug, color, size = 20) {
+function getIconSvg(slug, color, size = 28) {
   const p = CUSTOM_ICONS[slug]?.path || iconLookup.get(slug);
   if (p) {
     return `<svg x="0" y="0" width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${p}" fill="${color}"/></svg>`;
@@ -90,6 +103,23 @@ function escapeXml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function shortHash(text) {
+  return crypto.createHash('sha1').update(text).digest('hex').slice(0, 7);
+}
+
+function wrapText(text, maxChars) {
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    if (!line) line = w;
+    else if (line.length + 1 + w.length <= maxChars) line += ' ' + w;
+    else { lines.push(line); line = w; }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 function formatDateRange(start, end) {
   if (!start || !end) return '—';
   const fmt = (s) => {
@@ -99,8 +129,77 @@ function formatDateRange(start, end) {
   return start === end ? fmt(start) : `${fmt(start)} – ${fmt(end)}`;
 }
 
+// 40x40 portrait grid in 7 purple shades with border-connected wall segmentation
+async function samplePortraitGrid(avatarPath) {
+  const size = 40;
+  const { data } = await sharp(avatarPath)
+    .resize(size, size, { fit: 'cover', position: 'center' })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const rgb = (x, y) => {
+    const idx = (y * size + x) * 3;
+    return [data[idx], data[idx + 1], data[idx + 2]];
+  };
+  const lumAt = (x, y) => {
+    const [r, g, b] = rgb(x, y);
+    return 0.299 * r + 0.587 * g + 0.114 * b;
+  };
+
+  const isBg = Array.from({ length: size }, () => Array(size).fill(false));
+  const queue = [];
+  const isWallCandidate = (x, y) => {
+    const [r, g, b] = rgb(x, y);
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const isWall = lum >= 112 && (r - b) <= 46 && (r - g) <= 24;
+    const isTopFrame = y <= 3 && x >= 11 && x <= 22 && lum < 95;
+    return isWall || isTopFrame;
+  };
+
+  for (let x = 0; x < size; x++) {
+    if (isWallCandidate(x, 0)) { isBg[0][x] = true; queue.push([x, 0]); }
+  }
+  for (let y = 0; y < 34; y++) {
+    if (!isBg[y][0] && isWallCandidate(0, y)) { isBg[y][0] = true; queue.push([0, y]); }
+    if (!isBg[y][size - 1] && isWallCandidate(size - 1, y)) { isBg[y][size - 1] = true; queue.push([size - 1, y]); }
+  }
+
+  let head = 0;
+  while (head < queue.length) {
+    const [cx, cy] = queue[head++];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = cx + dx;
+      const ny = cy + dy;
+      if (nx < 0 || nx >= size || ny < 0 || ny >= size || isBg[ny][nx]) continue;
+      if (ny >= 34 && lumAt(nx, ny) < 120) continue;
+      if (isWallCandidate(nx, ny)) {
+        isBg[ny][nx] = true;
+        queue.push([nx, ny]);
+      }
+    }
+  }
+
+  const levels = [];
+  for (let y = 0; y < size; y++) {
+    const row = [];
+    for (let x = 0; x < size; x++) {
+      if (isBg[y][x]) { row.push(0); continue; }
+      const lum = lumAt(x, y);
+      if (lum >= 205) row.push(1);
+      else if (lum >= 165) row.push(2);
+      else if (lum >= 132) row.push(3);
+      else if (lum >= 95) row.push(4);
+      else if (lum >= 55) row.push(5);
+      else row.push(6);
+    }
+    levels.push(row);
+  }
+  return levels;
+}
+
 async function buildFontCss(fontRegularBuf, fontBoldBuf, textSample) {
-  const uniqueChars = [...new Set(`${textSample} 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,:-_()[]{}/+->•·@₹–—~|$:"'@#%*=!?\`^&◈█⚡🏆🚀`)].join('');
+  const uniqueChars = [...new Set(`${textSample} 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,:-_()[]{}/+->•·@₹–—◈`)].join('');
   const [regWoff2, boldWoff2] = await Promise.all([
     subsetFont(fontRegularBuf, uniqueChars, { targetFormat: 'woff2' }),
     subsetFont(fontBoldBuf, uniqueChars, { targetFormat: 'woff2' }),
@@ -120,7 +219,8 @@ async function buildFontCss(fontRegularBuf, fontBoldBuf, textSample) {
 }`;
 }
 
-function wrapSvg({ width, height, fontCss, extraCss = '', body, title, radius = 12 }) {
+function wrapSvg({ width, height, palette, mode, fontCss, extraCss, body, title }) {
+  const dotCol = mode === 'dark' ? '#A855F7' : '#7C3AED';
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(title)}">
   <title>${escapeXml(title)}</title>
@@ -135,533 +235,311 @@ function wrapSvg({ width, height, fontCss, extraCss = '', body, title, radius = 
         transition: none !important;
         opacity: 1 !important;
         transform: none !important;
+        stroke-dashoffset: 0 !important;
       }
     }
   </style>
   <defs>
-    <clipPath id="cardClip"><rect x="0" y="0" width="${width}" height="${height}" rx="${radius}"/></clipPath>
+    <pattern id="cardDots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="0.9" fill="${dotCol}" opacity="${mode === 'dark' ? '0.11' : '0.07'}"/>
+    </pattern>
   </defs>
-  <g clip-path="url(#cardClip)">
-    ${body}
-  </g>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="14" fill="${palette.card}" stroke="${palette.border}" stroke-width="1"/>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="14" fill="url(#cardDots)"/>
+  ${body}
 </svg>
 `;
 }
 
-function dotTexture(id, dotColor, spacing = 16, opacity = 0.18) {
-  return `
-    <defs>
-      <pattern id="${id}" width="${spacing}" height="${spacing}" patternUnits="userSpaceOnUse">
-        <circle cx="${spacing / 2}" cy="${spacing / 2}" r="1" fill="${dotColor}" opacity="${opacity}"/>
-      </pattern>
-    </defs>`;
-}
-
-function gridTexture(id, lineColor, spacing = 24, opacity = 0.1) {
-  return `
-    <defs>
-      <pattern id="${id}" width="${spacing}" height="${spacing}" patternUnits="userSpaceOnUse">
-        <path d="M ${spacing} 0 L 0 0 0 ${spacing}" fill="none" stroke="${lineColor}" stroke-width="0.7" opacity="${opacity}"/>
-      </pattern>
-    </defs>`;
-}
-
-function macChrome(width, height, title, mode, borderCol) {
-  const bg = mode === 'dark' ? '#0C0814' : '#F8F5FF';
-  const titleBar = mode === 'dark' ? '#140D22' : '#EFE8FD';
-  const titleText = mode === 'dark' ? '#B2A3CE' : '#6B5B8A';
-  const texDot = mode === 'dark' ? '#A855F7' : '#7C3AED';
-  return `
-  ${dotTexture('termDots', texDot, 18, mode === 'dark' ? 0.11 : 0.08)}
-  <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="12" fill="${bg}" stroke="${borderCol}" stroke-width="1"/>
-  <rect x="1" y="36" width="${width - 2}" height="${height - 37}" fill="url(#termDots)"/>
-  <rect x="1" y="1" width="${width - 2}" height="35" fill="${titleBar}"/>
-  <line x1="1" y1="36" x2="${width - 1}" y2="36" stroke="${borderCol}" stroke-width="1"/>
-  <circle cx="20" cy="18.5" r="5.5" fill="#FF5F56"/>
-  <circle cx="38" cy="18.5" r="5.5" fill="#FFBD2E"/>
-  <circle cx="56" cy="18.5" r="5.5" fill="#27C93F"/>
-  <text x="${width / 2}" y="22.5" text-anchor="middle" font-size="12" fill="${titleText}">${escapeXml(title)}</text>`;
-}
-
-async function sampleAsciiPortrait(avatarPath) {
-  const cols = 56;
-  const rows = 34;
-  const { data } = await sharp(avatarPath)
-    .resize(cols, rows, { fit: 'fill' })
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  const rgb = (x, y) => {
-    const idx = (y * cols + x) * 3;
-    return [data[idx], data[idx + 1], data[idx + 2]];
-  };
-  const lumAt = (x, y) => {
-    const [r, g, b] = rgb(x, y);
-    return 0.299 * r + 0.587 * g + 0.114 * b;
-  };
-
-  const isBg = Array.from({ length: rows }, () => Array(cols).fill(false));
-  const queue = [];
-  const isWallCandidate = (x, y) => {
-    const [r, g, b] = rgb(x, y);
-    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-    const isWall = lum >= 112 && (r - b) <= 46 && (r - g) <= 24;
-    const isTopFrame = y <= 1 && x >= 17 && x <= 30 && lum < 95;
-    return isWall || isTopFrame;
-  };
-
-  for (let x = 0; x < cols; x++) {
-    if (isWallCandidate(x, 0)) { isBg[0][x] = true; queue.push([x, 0]); }
-  }
-  for (let y = 0; y < 29; y++) {
-    if (!isBg[y][0] && isWallCandidate(0, y)) { isBg[y][0] = true; queue.push([0, y]); }
-    if (!isBg[y][cols - 1] && isWallCandidate(cols - 1, y)) { isBg[y][cols - 1] = true; queue.push([cols - 1, y]); }
-  }
-
-  let head = 0;
-  while (head < queue.length) {
-    const [cx, cy] = queue[head++];
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = cx + dx;
-      const ny = cy + dy;
-      if (nx < 0 || nx >= cols || ny < 0 || ny >= rows || isBg[ny][nx]) continue;
-      if (ny >= 29 && lumAt(nx, ny) < 120) continue;
-      if (isWallCandidate(nx, ny)) {
-        isBg[ny][nx] = true;
-        queue.push([nx, ny]);
-      }
-    }
-  }
-
-  const lines = [];
-  for (let y = 0; y < rows; y++) {
-    let line = '';
-    const tones = [];
-    for (let x = 0; x < cols; x++) {
-      if (isBg[y][x] || (x <= 1 && y < 30)) {
-        line += ' ';
-        tones.push(0);
-        continue;
-      }
-      const lum = lumAt(x, y);
-      if (lum < 45) { line += '@'; tones.push(3); }
-      else if (lum < 85) { line += '#'; tones.push(3); }
-      else if (lum < 120) { line += '%'; tones.push(2); }
-      else if (lum < 150) { line += '*'; tones.push(2); }
-      else if (lum < 180) { line += '+'; tones.push(1); }
-      else if (lum < 210) { line += ':'; tones.push(1); }
-      else { line += '.'; tones.push(1); }
-    }
-    lines.push({ line, tones });
-  }
-  return lines;
-}
-
-// 1. LAYERED TEXTURED FRONT HERO BANNER (1280 x 214) — "KRRISH" in ALL CAPS
-async function renderHero(config, palette, mode, fontReg, fontBold) {
+// 1. HEADER CARD (1280 x 420) — 40x40 purple square portrait + KRRISH in ALL CAPS on square grid
+async function renderHeader(config, palette, mode, portraitGrid, fontReg, fontBold) {
   const width = 1280;
-  const height = 214;
-  const topEyebrow = '◈  B.TECH CS & AI  ·  NEWTON SCHOOL OF TECHNOLOGY  ·  RISHIHOOD UNIVERSITY';
-  const subtitle = 'KRRISH RAJ  ·  Full-Stack & AI Systems Builder  ·  Creator of 1NE FLEET';
-
-  const bgLeft = mode === 'dark' ? '#090512' : '#3B1578';
-  const bgMid = mode === 'dark' ? '#240E49' : '#5B21B6';
-  const bgRight = mode === 'dark' ? '#5B21B6' : '#7C3AED';
-  const pillBg = mode === 'dark' ? '#170B2E' : '#4C1D95';
-  const pillStroke = mode === 'dark' ? '#7C3AED' : '#C084FC';
-  const waveFill = mode === 'dark' ? '#0C0814' : '#F8F5FF';
-  const mosaicCols = mode === 'dark'
-    ? ['#2E1065', '#5B21B6', '#7C3AED', '#A855F7', '#D8B4FE']
-    : ['#6D28D9', '#7C3AED', '#A855F7', '#C084FC', '#E9D5FF'];
-
-  const mosaicSquares = [];
-  for (let i = 0; i < 6; i++) {
-    const col = mosaicCols[i % mosaicCols.length];
-    const delay = (i * 0.14).toFixed(2);
-    mosaicSquares.push(`<rect class="sq h-sq" x="${34 + i * 16}" y="170" width="11" height="11" rx="2.5" fill="${col}" style="animation-delay:${delay}s"/>`);
-    mosaicSquares.push(`<rect class="sq h-sq" x="${1235 - i * 16}" y="170" width="11" height="11" rx="2.5" fill="${col}" style="animation-delay:${delay}s"/>`);
-  }
-
-  const body = `
-    <defs>
-      <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${bgLeft}"/>
-        <stop offset="52%" stop-color="${bgMid}"/>
-        <stop offset="100%" stop-color="${bgRight}"/>
-      </linearGradient>
-      <radialGradient id="heroGlow" cx="50%" cy="54%" r="48%">
-        <stop offset="0%" stop-color="#A855F7" stop-opacity="0.34"/>
-        <stop offset="100%" stop-color="#090512" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
-        <stop offset="50%" stop-color="#E9D5FF" stop-opacity="0.16"/>
-        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    ${gridTexture('heroGrid', '#D8B4FE', 28, 0.08)}
-    ${dotTexture('heroDots', '#E9D5FF', 14, 0.14)}
-
-    <rect x="0" y="0" width="${width}" height="${height}" fill="url(#heroGrad)"/>
-    <rect x="0" y="0" width="${width}" height="${height}" fill="url(#heroGrid)"/>
-    <rect x="0" y="0" width="${width}" height="${height}" fill="url(#heroDots)"/>
-    <rect x="0" y="0" width="${width}" height="${height}" fill="url(#heroGlow)"/>
-
-    <!-- Diagonal layered texture slash & scanning sheen -->
-    <polygon points="820,0 1280,0 1280,214 640,214" fill="#7C3AED" opacity="0.12"/>
-    <rect class="sheen" x="-300" y="0" width="260" height="${height}" fill="url(#sheenGrad)" transform="skewX(-18)"/>
-
-    <!-- Front Top Ribbon Banner -->
-    <rect x="290" y="18" width="700" height="30" rx="15" fill="${pillBg}" stroke="${pillStroke}" stroke-width="1" opacity="0.95"/>
-    <text x="640" y="37" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="1.2" fill="#E9D5FF">${escapeXml(topEyebrow)}</text>
-
-    <!-- ALL CAPS Centerpiece Title -->
-    <text class="hero-t" x="640" y="120" text-anchor="middle" font-size="68" font-weight="700" letter-spacing="10" fill="#F7F3FF">KRRISH</text>
-    <text class="hero-s" x="640" y="156" text-anchor="middle" font-size="15.5" font-weight="400" letter-spacing="0.5" fill="#DDD6FE">${escapeXml(subtitle)}</text>
-
-    <!-- Curved front bottom silhouette & square mosaic accents -->
-    <path d="M0,180 Q320,214 640,188 T1280,178 L1280,214 L0,214 Z" fill="${waveFill}" opacity="0.35"/>
-    ${mosaicSquares.join('\n    ')}
-    <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="12" fill="none" stroke="${pillStroke}" stroke-opacity="0.45"/>
-  `;
-
-  const extraCss = `
-    .hero-t { animation: hPop 12s ease infinite both; }
-    .hero-s { animation: hPop 12s ease infinite both; animation-delay: 0.2s; }
-    .h-sq { animation: hSq 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
-    .sheen { animation: sheenMove 12s ease-in-out infinite; }
-    @keyframes hPop {
-      0% { opacity: 0.55; transform: translateY(4px); }
-      10% { opacity: 1; transform: translateY(0); }
-      88% { opacity: 1; transform: translateY(0); }
-      96% { opacity: 0.55; }
-      100% { opacity: 0.55; }
-    }
-    @keyframes hSq {
-      0% { opacity: 0; transform: scale(0.3); }
-      8% { opacity: 1; transform: scale(1); }
-      85% { opacity: 1; transform: scale(1); }
-      94% { opacity: 0.2; transform: scale(0.4); }
-      100% { opacity: 0; transform: scale(0.3); }
-    }
-    @keyframes sheenMove {
-      0%, 15% { transform: translateX(0) skewX(-18deg); opacity: 0; }
-      35% { opacity: 1; }
-      55% { transform: translateX(1800px) skewX(-18deg); opacity: 0; }
-      100% { transform: translateX(1800px) skewX(-18deg); opacity: 0; }
-    }
-  `;
-
-  const fontCss = await buildFontCss(fontReg, fontBold, `KRRISH ${topEyebrow} ${subtitle}`);
-  return wrapSvg({ width, height, fontCss, extraCss, body, title: 'KRRISH — Purple Textured Hero Banner' });
-}
-
-// 2. TEXTURED SECTION BANNER (1280 x 56)
-async function renderBanner(label, palette, mode, fontReg, fontBold) {
-  const width = 1280;
-  const height = 56;
-  const gradEdge = mode === 'dark' ? '#100720' : '#4C1D95';
-  const gradMid = mode === 'dark' ? '#3B1578' : '#7C3AED';
-  const strokeCol = mode === 'dark' ? '#4C2889' : '#A855F7';
-
-  const body = `
-    <defs>
-      <linearGradient id="secGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="${gradEdge}"/>
-        <stop offset="50%" stop-color="${gradMid}"/>
-        <stop offset="100%" stop-color="${gradEdge}"/>
-      </linearGradient>
-    </defs>
-    ${dotTexture('secDots', '#E9D5FF', 12, 0.14)}
-    <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="9" fill="url(#secGrad)" stroke="${strokeCol}"/>
-    <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="9" fill="url(#secDots)"/>
-    <rect x="24" y="23" width="10" height="10" rx="2.5" fill="#D8B4FE" opacity="0.85"/>
-    <rect x="1246" y="23" width="10" height="10" rx="2.5" fill="#D8B4FE" opacity="0.85"/>
-    <text x="640" y="34" text-anchor="middle" font-size="15.5" font-weight="700" letter-spacing="2.5" fill="#F7F3FF">${escapeXml(label)}</text>
-  `;
-  const fontCss = await buildFontCss(fontReg, fontBold, label);
-  return wrapSvg({ width, height, fontCss, body, title: label, radius: 9 });
-}
-
-// 3. LEFT TERMINAL: ./portrait (630 x 456) — Purple ASCII Art
-async function renderPortraitTerminal(config, palette, mode, asciiLines, fontReg, fontBold) {
-  const width = 630;
-  const height = 456;
-  const borderCol = mode === 'dark' ? '#4A2B82' : palette.border;
-  const parts = [macChrome(width, height, `krrish@nst ~ $ ./portrait`, mode, borderCol)];
-
-  const cBright = mode === 'dark' ? '#D8B4FE' : '#4C1D95';
-  const cMid = mode === 'dark' ? '#A855F7' : '#7C3AED';
-  const cSoft = mode === 'dark' ? '#6D28D9' : '#C084FC';
-
-  const startY = 56;
-  const lineH = 11.4;
-  let charPool = `krrish@nst ~ $ ./portrait `;
-
-  asciiLines.forEach((row, rIdx) => {
-    const y = (startY + rIdx * lineH).toFixed(1);
-    const delay = (rIdx * 0.04).toFixed(2);
-    const xStart = 102;
-    const charW = 7.6;
-    const spans = [];
-    for (let c = 0; c < row.line.length; c++) {
-      const ch = row.line[c];
-      if (ch === ' ') continue;
-      const col = row.tones[c] === 3 ? cBright : row.tones[c] === 2 ? cMid : cSoft;
-      spans.push(`<tspan x="${(xStart + c * charW).toFixed(1)}" fill="${col}">${escapeXml(ch)}</tspan>`);
-    }
-    if (spans.length > 0) {
-      parts.push(`<text class="asc-row" y="${y}" font-size="11.5" font-weight="700" style="animation-delay:${delay}s">${spans.join('')}</text>`);
-    }
-    charPool += row.line;
-  });
-
-  const extraCss = `
-    .asc-row { animation: ascScan 12s ease infinite both; }
-    @keyframes ascScan {
-      0% { opacity: 0; }
-      8% { opacity: 1; }
-      84% { opacity: 1; }
-      92% { opacity: 0.15; }
-      100% { opacity: 0; }
-    }
-  `;
-
-  const fontCss = await buildFontCss(fontReg, fontBold, charPool);
-  return wrapSvg({ width, height, fontCss, extraCss, body: parts.join('\n  '), title: `KRRISH Purple ASCII Portrait Terminal` });
-}
-
-// 4. RIGHT TERMINAL: neofetch (630 x 456)
-async function renderNeofetchTerminal(config, palette, mode, fontReg, fontBold) {
-  const width = 630;
-  const height = 456;
-  const borderCol = mode === 'dark' ? '#4A2B82' : palette.border;
-  const parts = [macChrome(width, height, `krrish@nst ~ $ neofetch`, mode, borderCol)];
-
-  const accent = mode === 'dark' ? '#C084FC' : '#7C3AED';
-  const promptCol = mode === 'dark' ? '#A855F7' : '#5B21B6';
-  const textCol = palette.text;
-  const mutedCol = palette.secondary;
-  const pillBg = mode === 'dark' ? '#170E29' : '#EFE8FD';
-
-  parts.push(`<text x="28" y="68" font-size="13.5" font-weight="700" fill="${promptCol}">krrish@nst:~$ <tspan fill="${textCol}">neofetch</tspan> <tspan class="blink" fill="${accent}">█</tspan></text>`);
-
-  const rows = [
-    ['Handle', 'KRRISH (@krrish-codes-it)'],
-    ['Institute', 'Newton School of Technology (NST)'],
-    ['Campus', 'Rishihood University · B.Tech CS & AI'],
-    ['Location', 'Sonipat, Delhi NCR · India'],
-    ['Flagship', '1NE FLEET · QuickBuy 10M · KisanQueue · DocDrift'],
-    ['Stack', 'JS · TS · React · Next.js · Python · FastAPI'],
-    ['Honors', 'Zerodha Quizathon 2nd (₹9,100) · SIH Builder'],
-    ['Status', '● Shipping campus, AI & backend systems'],
-  ];
-
-  let pool = `krrish@nst ~ $ neofetch krrish@nst:~$ neofetch ${config.education.philosophy} `;
-  rows.forEach(([k, v], idx) => {
-    const y = 104 + idx * 28;
-    const delay = (0.15 + idx * 0.09).toFixed(2);
-    parts.push(`<g class="nf-line" style="animation-delay:${delay}s">`);
-    parts.push(`  <text x="28" y="${y}" font-size="13" font-weight="700" fill="${mutedCol}">${escapeXml(k.padEnd(10, ' '))}: <tspan font-weight="700" fill="${idx === 1 || idx === 6 ? accent : textCol}">${escapeXml(v)}</tspan></text>`);
-    parts.push(`</g>`);
-    pool += `${k}: ${v} `;
-  });
-
-  parts.push(`<text class="nf-line" x="28" y="346" font-size="13" font-weight="700" fill="${accent}" style="animation-delay:1.0s">“${escapeXml(config.education.philosophy)}”</text>`);
-
-  const swatches = palette.levels;
-  swatches.forEach((col, i) => {
-    parts.push(`<rect class="sq nf-sq" x="${28 + i * 34}" y="366" width="26" height="14" rx="4" fill="${col}" style="animation-delay:${(1.1 + i * 0.08).toFixed(2)}s"/>`);
-  });
-
-  const badges = ['⚡ 1NE FLEET', '🏆 ZERODHA ₹9,100', '🚀 SIH BUILDER'];
-  badges.forEach((b, i) => {
-    const bx = 28 + i * 192;
-    parts.push(`<g class="nf-line" style="animation-delay:${(1.3 + i * 0.1).toFixed(2)}s">`);
-    parts.push(`  <rect x="${bx}" y="398" width="180" height="32" rx="7" fill="${pillBg}" stroke="${borderCol}"/>`);
-    parts.push(`  <text x="${bx + 90}" y="418" text-anchor="middle" font-size="11.5" font-weight="700" fill="${textCol}">${escapeXml(b)}</text>`);
-    parts.push(`</g>`);
-    pool += `${b} `;
-  });
-
-  const extraCss = `
-    .nf-line { animation: nfPop 12s ease infinite both; }
-    .nf-sq { animation: nfSq 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
-    .blink { animation: curBlink 1.1s steps(2, start) infinite; }
-    @keyframes curBlink { to { opacity: 0; } }
-    @keyframes nfPop {
-      0% { opacity: 0; transform: translateX(-6px); }
-      8% { opacity: 1; transform: translateX(0); }
-      84% { opacity: 1; transform: translateX(0); }
-      92% { opacity: 0; }
-      100% { opacity: 0; }
-    }
-    @keyframes nfSq {
-      0% { opacity: 0; transform: scale(0.3); }
-      8% { opacity: 1; transform: scale(1); }
-      84% { opacity: 1; transform: scale(1); }
-      92% { opacity: 0; transform: scale(0.3); }
-      100% { opacity: 0; transform: scale(0.3); }
-    }
-  `;
-
-  const fontCss = await buildFontCss(fontReg, fontBold, pool);
-  return wrapSvg({ width, height, fontCss, extraCss, body: parts.join('\n  '), title: `KRRISH Neofetch Terminal` });
-}
-
-// 5. ARSENAL BADGES STRIP (1280 x 118)
-async function renderArsenal(config, palette, mode, fontReg, fontBold) {
-  const width = 1280;
-  const height = 118;
-  const tools = config.stack;
+  const height = 420;
   const parts = [];
-  const bg = mode === 'dark' ? '#150D24' : '#EFE8FD';
-  const borderCol = mode === 'dark' ? '#4A2B82' : palette.border;
-  const iconCol = mode === 'dark' ? '#C084FC' : '#7C3AED';
 
-  let pool = '';
-  const row1 = tools.slice(0, 9);
-  const row2 = tools.slice(9);
+  // Left: 40x40 portrait grid in 7 purple shades
+  const cellPitch = 8.5;
+  const cellSize = 7;
+  const pStartX = 44;
+  const pStartY = 40;
+  const portraitColors = palette.portrait;
 
-  const renderRow = (items, y) => {
-    const gap = 10;
-    const widths = items.map((t) => Math.max(96, t.name.length * 8.2 + 46));
-    const totalW = widths.reduce((a, b) => a + b, 0) + (items.length - 1) * gap;
-    let x = (width - totalW) / 2;
-    items.forEach((t, idx) => {
-      const w = widths[idx];
-      const delay = ((y > 50 ? 0.45 : 0) + idx * 0.08).toFixed(2);
-      parts.push(`<g class="ars-badge" style="animation-delay:${delay}s">`);
-      parts.push(`  <rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="36" rx="6" fill="${bg}" stroke="${borderCol}"/>`);
-      parts.push(`  <g transform="translate(${(x + 12).toFixed(1)}, ${y + 9})">${getIconSvg(t.slug, iconCol, 18)}</g>`);
-      parts.push(`  <text x="${(x + 38).toFixed(1)}" y="${y + 22}" font-size="11.5" font-weight="700" fill="${palette.text}">${escapeXml(t.name.toUpperCase())}</text>`);
-      parts.push(`</g>`);
-      pool += `${t.name.toUpperCase()} `;
-      x += w + gap;
-    });
+  const mapPortraitColor = (lvl) => {
+    if (lvl === 0) return portraitColors[0];
+    if (mode === 'light') return portraitColors[lvl];
+    return portraitColors[7 - lvl];
   };
 
-  renderRow(row1, 16);
-  renderRow(row2, 64);
+  for (let y = 0; y < 40; y++) {
+    for (let x = 0; x < 40; x++) {
+      const lvl = portraitGrid[y][x];
+      const fill = mapPortraitColor(lvl);
+      const px = (pStartX + x * cellPitch).toFixed(1);
+      const py = (pStartY + y * cellPitch).toFixed(1);
+      const delay = (((x + y) / 78) * 2.0).toFixed(2);
+      const cls = lvl === 0 ? 'sq bg-sq' : 'sq pop-sq';
+      parts.push(`<rect class="${cls}" x="${px}" y="${py}" width="${cellSize}" height="${cellSize}" rx="1.6" fill="${fill}" style="animation-delay:${delay}s"/>`);
+    }
+  }
+
+  // Right: 5x7 Pixel Name Grid — "KRRISH" in ALL CAPITALS
+  const nameText = (config.headerName || 'KRRISH').toUpperCase();
+  const glyphs = [...nameText].map((ch) => PIXEL_FONT_5X7[ch] || PIXEL_FONT_5X7[' ']);
+  const textCols = glyphs.reduce((acc, g, idx) => acc + g[0].length + (idx > 0 ? 1 : 0), 0);
+  const gridCols = Math.max(41, textCols + 6);
+  const gridRows = 11;
+  const offsetCol = Math.floor((gridCols - textCols) / 2);
+  const offsetRow = 2;
+
+  const isNameSquare = Array.from({ length: gridRows }, () => Array(gridCols).fill(false));
+  let curCol = offsetCol;
+  for (const glyph of glyphs) {
+    const gw = glyph[0].length;
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < gw; c++) {
+        if (glyph[r][c] === '1') isNameSquare[offsetRow + r][curCol + c] = true;
+      }
+    }
+    curCol += gw + 1;
+  }
+
+  const gPitch = 19.6;
+  const gSize = 15.2;
+  const gStartX = 432;
+  const gStartY = 46;
+  const nameHighlight = mode === 'dark' ? '#C084FC' : '#7C3AED';
+  const nameSweep = mode === 'dark' ? '#F3E8FF' : '#4C1D95';
+
+  let seed = 1337;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  for (let r = 0; r < gridRows; r++) {
+    for (let c = 0; c < gridCols; c++) {
+      const px = (gStartX + c * gPitch).toFixed(1);
+      const py = (gStartY + r * gPitch).toFixed(1);
+      const randLvl = 1 + Math.floor(nextRand() * 3);
+      const randColor = palette.levels[randLvl];
+      const emptyColor = palette.levels[0];
+
+      if (isNameSquare[r][c]) {
+        const delay = ((c / gridCols) * 1.9 + r * 0.03).toFixed(2);
+        parts.push(
+          `<rect class="sq name-sq" x="${px}" y="${py}" width="${gSize}" height="${gSize}" rx="3" fill="${nameHighlight}" style="animation-delay:${delay}s;--start-c:${randColor};--end-c:${nameHighlight};--sweep-c:${nameSweep}"/>`
+        );
+      } else {
+        const delay = (((c + r) / (gridCols + gridRows)) * 1.5).toFixed(2);
+        parts.push(
+          `<rect class="sq graph-bg" x="${px}" y="${py}" width="${gSize}" height="${gSize}" rx="3" fill="${emptyColor}" style="animation-delay:${delay}s;--start-c:${randColor};--end-c:${emptyColor}"/>`
+        );
+      }
+    }
+  }
+
+  const infoX = 434;
+  parts.push(`<text class="fade-in" x="${infoX}" y="296" font-size="22" font-weight="700" fill="${palette.text}" style="animation-delay:1.4s">${escapeXml(config.fullName)} <tspan font-size="14" font-weight="400" fill="${palette.secondary}">(@${escapeXml(config.username)})</tspan></text>`);
+  parts.push(`<text class="fade-in" x="${infoX}" y="330" font-size="15.5" font-weight="400" fill="${palette.text}" style="animation-delay:1.6s">${escapeXml(config.role)}</text>`);
+  parts.push(`<text class="fade-in" x="${infoX}" y="358" font-size="14" font-weight="400" fill="${palette.secondary}" style="animation-delay:1.75s">${escapeXml(config.tagline)}</text>`);
+  parts.push(`<text class="fade-in" x="${infoX}" y="386" font-size="14" font-weight="700" fill="${palette.levels[3]}" style="animation-delay:1.9s">◈ ${escapeXml(config.location)}</text>`);
 
   const extraCss = `
-    .ars-badge { animation: arsPop 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
-    @keyframes arsPop {
-      0% { opacity: 0; transform: translateY(6px); }
-      7% { opacity: 1; transform: translateY(0); }
-      84% { opacity: 1; transform: translateY(0); }
-      92% { opacity: 0; }
-      100% { opacity: 0; }
-    }
+    .pop-sq { animation: popSq 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
+    .bg-sq { animation: fadeBg 12s ease infinite both; }
+    .graph-bg { animation: graphToDim 12s ease-in-out infinite both; }
+    .name-sq { animation: graphToName 12s ease-in-out infinite both; }
+    .fade-in { animation: textPop 12s ease infinite both; }
+    @keyframes popSq { 0% { opacity: 0; transform: scale(0.25); } 7% { opacity: 1; transform: scale(1); } 82% { opacity: 1; transform: scale(1); } 90% { opacity: 0; transform: scale(0.35); } 100% { opacity: 0; transform: scale(0.25); } }
+    @keyframes fadeBg { 0% { opacity: 0.25; } 7% { opacity: 1; } 82% { opacity: 1; } 90% { opacity: 0.25; } 100% { opacity: 0.25; } }
+    @keyframes graphToDim { 0% { fill: var(--start-c); opacity: 0.9; transform: scale(0.85); } 8% { fill: var(--start-c); opacity: 0.95; transform: scale(1); } 20% { fill: var(--end-c); opacity: 0.65; transform: scale(1); } 82% { fill: var(--end-c); opacity: 0.65; transform: scale(1); } 92% { fill: var(--start-c); opacity: 0.35; transform: scale(0.85); } 100% { fill: var(--start-c); opacity: 0.9; transform: scale(0.85); } }
+    @keyframes graphToName { 0% { fill: var(--start-c); opacity: 0.85; transform: scale(0.8); } 10% { fill: var(--end-c); opacity: 1; transform: scale(1.06); } 16% { fill: var(--end-c); opacity: 1; transform: scale(1); } 38% { fill: var(--end-c); opacity: 1; transform: scale(1); } 44% { fill: var(--sweep-c); opacity: 1; transform: scale(1.08); } 50% { fill: var(--end-c); opacity: 1; transform: scale(1); } 82% { fill: var(--end-c); opacity: 1; transform: scale(1); } 92% { fill: var(--start-c); opacity: 0.2; transform: scale(0.8); } 100% { fill: var(--start-c); opacity: 0.85; transform: scale(0.8); } }
+    @keyframes textPop { 0% { opacity: 0; transform: translateY(6px); } 8% { opacity: 1; transform: translateY(0); } 82% { opacity: 1; transform: translateY(0); } 90% { opacity: 0; transform: translateY(4px); } 100% { opacity: 0; transform: translateY(6px); } }
   `;
 
-  const fontCss = await buildFontCss(fontReg, fontBold, pool);
-  return wrapSvg({ width, height, fontCss, extraCss, body: parts.join('\n  '), title: 'Tech Arsenal Badges' });
+  const allText = `${config.fullName} @${config.username} ${config.role} ${config.tagline} ◈ ${config.location}`;
+  const fontCss = await buildFontCss(fontReg, fontBold, allText);
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `KRRISH (${config.username}) Header Card` });
 }
 
-// 6. THE BUILDER TERMINAL (1280 x 272)
-async function renderBuilderTerminal(config, palette, mode, fontReg, fontBold) {
+// 2. ABOUT CARD (1280 x 312) — git log --graph
+async function renderAbout(config, palette, mode, fontReg, fontBold) {
   const width = 1280;
-  const height = 272;
-  const borderCol = mode === 'dark' ? '#4A2B82' : palette.border;
-  const accent = mode === 'dark' ? '#C084FC' : '#7C3AED';
-  const parts = [macChrome(width, height, `krrish@nst: ~/builder (zsh)`, mode, borderCol)];
+  const height = 312;
+  const commits = config.about;
+  const parts = [];
 
-  parts.push(`<text class="bld-line" x="32" y="68" font-size="13.5" font-weight="700" fill="${accent}">krrish@nst:~/builder $ cat profile.md --verbose <tspan class="blink" fill="${accent}">█</tspan></text>`);
+  parts.push(`<text x="36" y="42" font-size="14" font-weight="700" fill="${palette.secondary}">$ git log --graph --oneline --decorate main</text>`);
+  parts.push(`<rect x="1156" y="24" width="88" height="26" rx="6" fill="${palette.levels[0]}" stroke="${palette.border}"/>`);
+  parts.push(`<text x="1200" y="41" text-anchor="middle" font-size="12" font-weight="700" fill="${palette.levels[3]}">main</text>`);
 
-  const lines = [
-    { y: 96, text: 'First-year B.Tech CS & AI builder at Newton School of Technology (NST), Rishihood University.', color: palette.text, bold: true },
-    { y: 120, text: 'Learning by shipping real products across AI, FastAPI backends, full-stack web & campus mobility —', color: palette.secondary, bold: false },
-    { y: 142, text: 'from 1NE FLEET (Capacitor 8 + Convex Cloud) & QuickBuy 10M (19/19 tests) to KisanQueue (SIH26032) & DocDrift.', color: palette.secondary, bold: false },
-  ];
+  const lineX = 48;
+  const startY = 84;
+  const rowGap = 46;
+  const endY = startY + (commits.length - 1) * rowGap;
+  parts.push(`<line class="branch-line" x1="${lineX}" y1="${startY}" x2="${lineX}" y2="${endY}" stroke="${palette.levels[3]}" stroke-width="2.5" stroke-linecap="round" pathLength="1"/>`);
 
-  lines.forEach((l, i) => {
-    parts.push(`<text class="bld-line" x="32" y="${l.y}" font-size="13.5" font-weight="${l.bold ? 700 : 400}" fill="${l.color}" style="animation-delay:${((i + 1) * 0.12).toFixed(2)}s">${escapeXml(l.text)}</text>`);
+  let textPool = '$ git log --graph --oneline --decorate main ';
+  commits.forEach((c, idx) => {
+    const y = startY + idx * rowGap;
+    const hash = shortHash(c.message);
+    const delay = (0.25 + idx * 0.42).toFixed(2);
+    const isHead = idx === 0 && c.ref;
+
+    parts.push(`<rect class="sq commit-node" x="${lineX - 6}" y="${y - 6}" width="12" height="12" rx="3" fill="${isHead ? palette.levels[3] : palette.levels[2]}" stroke="${palette.card}" stroke-width="2" style="animation-delay:${delay}s"/>`);
+    const refPart = isHead ? `(${c.ref}) ` : '';
+    const msgDisplay = c.message.length > 94 ? `${c.message.slice(0, 93)}…` : c.message;
+    parts.push(`<g class="commit-row" style="animation-delay:${(Number(delay) + 0.08).toFixed(2)}s">`);
+    parts.push(`  <text x="76" y="${y + 5}" font-size="14" font-weight="700" fill="${palette.levels[3]}">${hash}</text>`);
+    let msgX = 152;
+    if (isHead) {
+      parts.push(`  <rect x="148" y="${y - 13}" width="124" height="24" rx="5" fill="${palette.levels[0]}" stroke="${palette.levels[2]}"/>`);
+      parts.push(`  <text x="210" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${palette.levels[3]}">${escapeXml(c.ref)}</text>`);
+      msgX = 284;
+    }
+    parts.push(`  <text x="${msgX}" y="${y + 5}" font-size="14" fill="${palette.text}">${escapeXml(msgDisplay)}</text>`);
+    parts.push(`  <text x="1244" y="${y + 5}" text-anchor="end" font-size="12.5" fill="${palette.secondary}">${escapeXml(c.date)}</text>`);
+    parts.push(`</g>`);
+    textPool += `${hash} ${refPart}${msgDisplay} ${c.date} `;
   });
 
-  parts.push(`<line x1="32" y1="166" x2="1248" y2="166" stroke="${borderCol}" stroke-dasharray="4 4"/>`);
+  const extraCss = `
+    .branch-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawBranch 12s ease-in-out infinite both; }
+    .commit-node { animation: popNode 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
+    .commit-row { animation: slideRow 12s ease infinite both; }
+    @keyframes drawBranch { 0% { stroke-dashoffset: 1; opacity: 0.2; } 22% { stroke-dashoffset: 0; opacity: 1; } 84% { stroke-dashoffset: 0; opacity: 1; } 92% { stroke-dashoffset: 1; opacity: 0.2; } 100% { stroke-dashoffset: 1; opacity: 0.2; } }
+    @keyframes popNode { 0% { opacity: 0; transform: scale(0.2); } 6% { opacity: 1; transform: scale(1.15); } 10% { opacity: 1; transform: scale(1); } 84% { opacity: 1; transform: scale(1); } 92% { opacity: 0; transform: scale(0.2); } 100% { opacity: 0; transform: scale(0.2); } }
+    @keyframes slideRow { 0% { opacity: 0; transform: translateX(-8px); } 7% { opacity: 1; transform: translateX(0); } 84% { opacity: 1; transform: translateX(0); } 92% { opacity: 0; transform: translateX(6px); } 100% { opacity: 0; transform: translateX(-8px); } }
+  `;
 
-  const visionLines = [
-    { y: 194, text: 'krrish@nst:~/vision $ cat vision.md', color: accent, bold: true },
-    { y: 220, text: 'Combining computer science fundamentals, artificial intelligence, and product thinking to ship impact.', color: palette.text, bold: false },
-    { y: 244, text: `“${config.education.quote}”`, color: accent, bold: true },
-  ];
+  const fontCss = await buildFontCss(fontReg, fontBold, textPool);
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `${config.fullName} About — Git Log` });
+}
 
-  visionLines.forEach((l, i) => {
-    parts.push(`<text class="bld-line" x="32" y="${l.y}" font-size="13.5" font-weight="${l.bold ? 700 : 400}" fill="${l.color}" style="animation-delay:${(0.55 + i * 0.12).toFixed(2)}s">${escapeXml(l.text)}</text>`);
+// 3. EDUCATION & HACKATHONS CARD (1280 x 348) — large, crisp, spacious typography
+async function renderMilestones(config, palette, mode, fontReg, fontBold) {
+  const width = 1280;
+  const height = 348;
+  const parts = [];
+  const edu = config.education;
+  const interests = config.interests || [];
+  const achievements = config.achievements || [];
+
+  parts.push(`<text x="36" y="42" font-size="14" font-weight="700" fill="${palette.secondary}">EDUCATION &amp; HACKATHONS</text>`);
+  parts.push(`<text x="1244" y="42" text-anchor="end" font-size="13.5" font-weight="700" fill="${palette.levels[3]}">${escapeXml(edu.philosophy)}</text>`);
+
+  // Left panel: Education + 6 Focus chips
+  parts.push(`<g class="ms-left">`);
+  parts.push(`  <rect x="36" y="62" width="548" height="258" rx="12" fill="${palette.levels[0]}" stroke="${palette.border}"/>`);
+  parts.push(`  <rect x="56" y="84" width="12" height="12" rx="3" fill="${palette.levels[3]}"/>`);
+  parts.push(`  <text x="78" y="95" font-size="16" font-weight="700" fill="${palette.text}">${escapeXml(edu.institute)}</text>`);
+  parts.push(`  <text x="78" y="120" font-size="13.5" fill="${palette.secondary}">${escapeXml(edu.university)} · ${escapeXml(edu.degree)}</text>`);
+  parts.push(`  <line x1="56" y1="140" x2="564" y2="140" stroke="${palette.border}"/>`);
+  parts.push(`  <text x="56" y="164" font-size="12.5" font-weight="700" fill="${palette.secondary}">CORE FOCUS</text>`);
+
+  interests.slice(0, 6).forEach((item, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const cx = 56 + col * 256;
+    const cy = 180 + row * 42;
+    parts.push(`  <rect class="sq ms-sq" x="${cx}" y="${cy}" width="244" height="32" rx="6" fill="${palette.card}" stroke="${palette.border}" style="animation-delay:${(0.2 + idx * 0.12).toFixed(2)}s"/>`);
+    parts.push(`  <rect class="sq ms-sq" x="${cx + 10}" y="${cy + 11}" width="10" height="10" rx="2.5" fill="${palette.levels[1 + (idx % 3)]}" style="animation-delay:${(0.2 + idx * 0.12).toFixed(2)}s"/>`);
+    parts.push(`  <text x="${cx + 28}" y="${cy + 21}" font-size="13" font-weight="700" fill="${palette.text}">${escapeXml(item)}</text>`);
+  });
+  parts.push(`</g>`);
+
+  // Right panel: 3 roomy achievement cards
+  let textPool = `EDUCATION & HACKATHONS ${edu.philosophy} ${edu.institute} ${edu.university} ${edu.degree} CORE FOCUS ${interests.join(' ')} `;
+  achievements.slice(0, 3).forEach((ach, idx) => {
+    const ay = 62 + idx * 90;
+    const delay = (0.3 + idx * 0.2).toFixed(2);
+    parts.push(`<g class="ms-row" style="animation-delay:${delay}s">`);
+    parts.push(`  <rect x="602" y="${ay}" width="642" height="78" rx="10" fill="${palette.levels[0]}" stroke="${idx === 0 ? palette.levels[3] : palette.border}" stroke-width="${idx === 0 ? 1.5 : 1}"/>`);
+    for (let s = 0; s < 3; s++) {
+      parts.push(`  <rect class="sq ms-sq" x="${620 + s * 12}" y="${ay + 22}" width="9" height="9" rx="2.2" fill="${palette.levels[idx === 0 ? 3 : 1 + s]}" style="animation-delay:${(0.35 + idx * 0.2 + s * 0.06).toFixed(2)}s"/>`);
+    }
+    parts.push(`  <text x="666" y="${ay + 31}" font-size="15" font-weight="700" fill="${palette.text}">${escapeXml(ach.title)}</text>`);
+    parts.push(`  <text x="666" y="${ay + 55}" font-size="13" fill="${palette.secondary}">${escapeXml(ach.detail)}</text>`);
+    parts.push(`  <rect x="1148" y="${ay + 23}" width="78" height="30" rx="6" fill="${palette.card}" stroke="${palette.border}"/>`);
+    parts.push(`  <text x="1187" y="${ay + 43}" text-anchor="middle" font-size="13" font-weight="700" fill="${palette.levels[3]}">${escapeXml(ach.badge)}</text>`);
+    parts.push(`</g>`);
+    textPool += `${ach.title} ${ach.detail} ${ach.badge} `;
   });
 
   const extraCss = `
-    .bld-line { animation: bldFade 12s ease infinite both; }
-    .blink { animation: curBlink 1.1s steps(2, start) infinite; }
-    @keyframes curBlink { to { opacity: 0; } }
-    @keyframes bldFade {
-      0% { opacity: 0; transform: translateX(-6px); }
-      8% { opacity: 1; transform: translateX(0); }
-      84% { opacity: 1; transform: translateX(0); }
-      92% { opacity: 0; }
-      100% { opacity: 0; }
-    }
+    .ms-left { animation: msFade 12s ease infinite both; }
+    .ms-row { animation: msSlide 12s ease infinite both; }
+    .ms-sq { animation: msPop 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
+    @keyframes msFade { 0% { opacity: 0; transform: translateY(6px); } 8% { opacity: 1; transform: translateY(0); } 84% { opacity: 1; transform: translateY(0); } 92% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes msSlide { 0% { opacity: 0; transform: translateX(10px); } 8% { opacity: 1; transform: translateX(0); } 84% { opacity: 1; transform: translateX(0); } 92% { opacity: 0; } 100% { opacity: 0; } }
+    @keyframes msPop { 0% { opacity: 0; transform: scale(0.3); } 8% { opacity: 1; transform: scale(1); } 84% { opacity: 1; transform: scale(1); } 92% { opacity: 0; transform: scale(0.3); } 100% { opacity: 0; transform: scale(0.3); } }
   `;
 
-  const pool = [...lines, ...visionLines].map((l) => l.text).join(' ') + ' krrish@nst: ~/builder (zsh) cat profile.md --verbose';
-  const fontCss = await buildFontCss(fontReg, fontBold, pool);
-  return wrapSvg({ width, height, fontCss, extraCss, body: parts.join('\n  '), title: 'The Builder Profile Terminal' });
+  const fontCss = await buildFontCss(fontReg, fontBold, textPool);
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `${config.fullName} Education & Hackathons` });
 }
 
-// 7. EDUCATION & ACHIEVEMENTS TERMINAL (1280 x 288)
-async function renderEducationTerminal(config, palette, mode, fontReg, fontBold) {
+// 4. STACK / ARSENAL CARD (1280 x 332) — 8 large animated square tiles per row
+async function renderStack(config, palette, mode, fontReg, fontBold) {
   const width = 1280;
-  const height = 288;
-  const borderCol = mode === 'dark' ? '#4A2B82' : palette.border;
-  const accent = mode === 'dark' ? '#C084FC' : '#7C3AED';
-  const parts = [macChrome(width, height, `krrish@nst: ~/education (zsh)`, mode, borderCol)];
+  const height = 332;
+  const tools = config.stack.slice(0, 16);
+  const parts = [];
 
-  parts.push(`<text class="ed-line" x="32" y="68" font-size="13.5" font-weight="700" fill="${accent}">krrish@nst:~/education $ cat degree-information.md --verbose <tspan class="blink" fill="${accent}">█</tspan></text>`);
-  parts.push(`<text class="ed-line" x="32" y="98" font-size="13.5" fill="${palette.secondary}" style="animation-delay:0.12s">Degree     : <tspan font-weight="700" fill="${palette.text}">${escapeXml(config.education.degree)}</tspan></text>`);
-  parts.push(`<text class="ed-line" x="32" y="124" font-size="13.5" fill="${palette.secondary}" style="animation-delay:0.22s">Campus     : <tspan font-weight="700" fill="${accent}">${escapeXml(config.education.institute)}</tspan>, <tspan fill="${palette.text}">${escapeXml(config.education.university)}</tspan></text>`);
-  parts.push(`<text class="ed-line" x="820" y="124" font-size="13.5" fill="${palette.secondary}" style="animation-delay:0.28s">Status : <tspan font-weight="700" fill="${palette.text}">${escapeXml(config.education.status)}</tspan></text>`);
+  parts.push(`<text x="36" y="42" font-size="14" font-weight="700" fill="${palette.secondary}">TECH ARSENAL &amp; STACK</text>`);
+  parts.push(`<text x="1244" y="42" text-anchor="end" font-size="13" fill="${palette.secondary}">${tools.length} tools · 8 per row</text>`);
 
-  parts.push(`<line x1="32" y1="148" x2="1248" y2="148" stroke="${borderCol}" stroke-dasharray="4 4"/>`);
+  const cols = 8;
+  const tileW = 136;
+  const tileH = 112;
+  const gapX = 16;
+  const gapY = 18;
+  const startX = 40;
+  const startY = 64;
+  const iconColor = mode === 'dark' ? '#C084FC' : '#7C3AED';
 
-  parts.push(`<text class="ed-line" x="32" y="176" font-size="13.5" font-weight="700" fill="${accent}" style="animation-delay:0.4s">krrish@nst:~/awards $ cat hackathons.log</text>`);
-  parts.push(`<text class="ed-line" x="32" y="204" font-size="13.5" fill="${palette.secondary}" style="animation-delay:0.5s">Zerodha Varsity Quizathon : <tspan font-weight="700" fill="${palette.text}">2nd Prize (₹9,100 prize money)</tspan> · Financial &amp; analytical challenge</text>`);
-  parts.push(`<text class="ed-line" x="32" y="230" font-size="13.5" fill="${palette.secondary}" style="animation-delay:0.6s">SIH26187 (MHA) : <tspan fill="${palette.text}">Border Surveillance CCTV</tspan>   |   SIH26032 (Consumer Affairs) : <tspan fill="${palette.text}">Farmer Procurement (KisanQueue)</tspan></text>`);
-  parts.push(`<text class="ed-line" x="32" y="256" font-size="13.5" fill="${palette.secondary}" style="animation-delay:0.7s">SIH26003 (DoNER) : <tspan fill="${palette.text}">Dementia-focused cognitive games &amp; memory assistance</tspan></text>`);
+  let textPool = 'TECH ARSENAL & STACK tools · 8 per row ';
+  tools.forEach((tool, idx) => {
+    const r = Math.floor(idx / cols);
+    const c = idx % cols;
+    const x = startX + c * (tileW + gapX);
+    const y = startY + r * (tileH + gapY);
+    const delay = (idx * 0.14).toFixed(2);
+    const iconSvg = getIconSvg(tool.slug, iconColor, 34);
+    textPool += `${tool.name} `;
+
+    parts.push(`<g class="sq tile" style="animation-delay:${delay}s">`);
+    parts.push(`  <rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="11" fill="${palette.levels[0]}" stroke="${palette.border}" stroke-width="1"/>`);
+    parts.push(`  <rect x="${x + 10}" y="${y + 10}" width="8" height="8" rx="2" fill="${palette.levels[2]}"/>`);
+    parts.push(`  <g transform="translate(${x + tileW / 2 - 17}, ${y + 24})">${iconSvg}</g>`);
+    parts.push(`  <text x="${x + tileW / 2}" y="${y + 90}" text-anchor="middle" font-size="13" font-weight="700" fill="${palette.text}">${escapeXml(tool.name)}</text>`);
+    parts.push(`</g>`);
+  });
 
   const extraCss = `
-    .ed-line { animation: edFade 12s ease infinite both; }
-    .blink { animation: curBlink 1.1s steps(2, start) infinite; }
-    @keyframes curBlink { to { opacity: 0; } }
-    @keyframes edFade {
-      0% { opacity: 0; transform: translateX(-6px); }
-      8% { opacity: 1; transform: translateX(0); }
-      84% { opacity: 1; transform: translateX(0); }
-      92% { opacity: 0; }
-      100% { opacity: 0; }
+    .tile { animation: flipTile 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
+    @keyframes flipTile {
+      0% { opacity: 0; transform: scaleX(0.05) scaleY(0.9); }
+      7% { opacity: 1; transform: scaleX(1) scaleY(1); }
+      83% { opacity: 1; transform: scaleX(1) scaleY(1); }
+      91% { opacity: 0; transform: scaleX(0.05) scaleY(0.9); }
+      100% { opacity: 0; transform: scaleX(0.05) scaleY(0.9); }
     }
   `;
 
-  const pool = `krrish@nst: ~/education (zsh) cat degree-information.md --verbose ${config.education.degree} ${config.education.institute} ${config.education.university} ${config.education.status} cat hackathons.log Zerodha Varsity Quizathon 2nd Prize (₹9,100 prize money) SIH26187 SIH26032 SIH26003 Border Surveillance Farmer Procurement Dementia`;
-  const fontCss = await buildFontCss(fontReg, fontBold, pool);
-  return wrapSvg({ width, height, fontCss, extraCss, body: parts.join('\n  '), title: 'Education & Hackathons Terminal' });
+  const fontCss = await buildFontCss(fontReg, fontBold, textPool);
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `${config.fullName} Tech Arsenal` });
 }
 
-// 8. STATS CARD (630 x 360) — public contributions only
+// 5. STATS CARD (630 x 360) — public contributions only
 async function renderStats(config, data, palette, mode, fontReg, fontBold) {
   const width = 630;
   const height = 360;
-  const borderCol = mode === 'dark' ? '#4A2B82' : palette.border;
-  const texDot = mode === 'dark' ? '#A855F7' : '#7C3AED';
   const parts = [
-    dotTexture('stDots', texDot, 18, 0.08),
-    `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="12" fill="${palette.card}" stroke="${borderCol}"/>`,
-    `<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="12" fill="url(#stDots)"/>`,
-    `<text x="32" y="40" font-size="13" font-weight="700" fill="${palette.secondary}">PUBLIC GITHUB STATS</text>`,
+    `<text x="32" y="42" font-size="14" font-weight="700" fill="${palette.secondary}">PUBLIC GITHUB STATS</text>`,
     data.isSample
-      ? `<text x="598" y="40" text-anchor="end" font-size="11.5" fill="${palette.secondary}">Sample data</text>`
-      : `<text x="598" y="40" text-anchor="end" font-size="12" fill="${palette.secondary}">@${escapeXml(config.username)}</text>`,
+      ? `<text x="598" y="42" text-anchor="end" font-size="12" fill="${palette.secondary}">Sample data</text>`
+      : `<text x="598" y="42" text-anchor="end" font-size="13" fill="${palette.secondary}">@${escapeXml(config.username)}</text>`,
   ];
 
   const metrics = [
@@ -673,7 +551,7 @@ async function renderStats(config, data, palette, mode, fontReg, fontBold) {
   ];
 
   const maxBlocks = 10;
-  const baseY = 278;
+  const baseY = 276;
   const blockW = 66;
   const blockH = 14;
   const blockGap = 4;
@@ -696,53 +574,34 @@ async function renderStats(config, data, palette, mode, fontReg, fontBold) {
     }
 
     const numDelay = (cIdx * 0.22 + blocks * 0.08 + 0.1).toFixed(2);
-    parts.push(`<text class="num-pop" x="${cx + blockW / 2}" y="${topY - 8}" text-anchor="middle" font-size="16" font-weight="700" fill="${palette.text}" style="animation-delay:${numDelay}s">${val}</text>`);
-    parts.push(`<text x="${cx + blockW / 2}" y="${baseY + 22}" text-anchor="middle" font-size="12" fill="${palette.secondary}">${m.label}</text>`);
+    parts.push(`<text class="num-pop" x="${cx + blockW / 2}" y="${topY - 8}" text-anchor="middle" font-size="17" font-weight="700" fill="${palette.text}" style="animation-delay:${numDelay}s">${val}</text>`);
+    parts.push(`<text x="${cx + blockW / 2}" y="${baseY + 24}" text-anchor="middle" font-size="13" fill="${palette.secondary}">${m.label}</text>`);
     textPool += `${val} ${m.label} `;
   });
 
-  parts.push(`<line x1="32" y1="316" x2="598" y2="316" stroke="${borderCol}" stroke-width="1"/>`);
-  parts.push(`<text x="32" y="340" font-size="12" fill="${palette.secondary}">Public repos only · Followers: <tspan font-weight="700" fill="${palette.text}">${data.followers}</tspan></text>`);
+  parts.push(`<line x1="32" y1="316" x2="598" y2="316" stroke="${palette.border}" stroke-width="1"/>`);
+  parts.push(`<text x="32" y="340" font-size="13" fill="${palette.secondary}">Public repos only · Followers: <tspan font-weight="700" fill="${palette.text}">${data.followers}</tspan></text>`);
   textPool += `${data.followers} @${config.username}`;
 
   const extraCss = `
     .drop-blk { animation: dropBlk 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
     .num-pop { animation: numPop 12s ease infinite both; }
-    @keyframes dropBlk {
-      0% { opacity: 0; transform: translateY(-28px) scale(0.85); }
-      7% { opacity: 1; transform: translateY(0) scale(1); }
-      83% { opacity: 1; transform: translateY(0) scale(1); }
-      91% { opacity: 0; transform: translateY(10px) scale(0.85); }
-      100% { opacity: 0; transform: translateY(-28px) scale(0.85); }
-    }
-    @keyframes numPop {
-      0% { opacity: 0; transform: translateY(-6px); }
-      8% { opacity: 1; transform: translateY(0); }
-      83% { opacity: 1; transform: translateY(0); }
-      91% { opacity: 0; }
-      100% { opacity: 0; }
-    }
+    @keyframes dropBlk { 0% { opacity: 0; transform: translateY(-28px) scale(0.85); } 7% { opacity: 1; transform: translateY(0) scale(1); } 83% { opacity: 1; transform: translateY(0) scale(1); } 91% { opacity: 0; transform: translateY(10px) scale(0.85); } 100% { opacity: 0; transform: translateY(-28px) scale(0.85); } }
+    @keyframes numPop { 0% { opacity: 0; transform: translateY(-6px); } 8% { opacity: 1; transform: translateY(0); } 83% { opacity: 1; transform: translateY(0); } 91% { opacity: 0; } 100% { opacity: 0; } }
   `;
 
   const fontCss = await buildFontCss(fontReg, fontBold, textPool);
-  return wrapSvg({ width, height, fontCss, extraCss, body: parts.join('\n  '), title: `KRRISH Public GitHub Stats` });
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `${config.fullName} Public GitHub Stats` });
 }
 
-// 9. LANGUAGES CARD (630 x 360) — public repositories only
+// 6. LANGUAGES CARD (630 x 360) — public repositories only
 async function renderLanguages(config, data, palette, mode, fontReg, fontBold) {
   const width = 630;
   const height = 360;
-  const borderCol = mode === 'dark' ? '#4A2B82' : palette.border;
-  const texDot = mode === 'dark' ? '#A855F7' : '#7C3AED';
   const parts = [
-    dotTexture('lgDots', texDot, 18, 0.08),
-    `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="12" fill="${palette.card}" stroke="${borderCol}"/>`,
-    `<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="12" fill="url(#lgDots)"/>`,
-    `<text x="32" y="40" font-size="13" font-weight="700" fill="${palette.secondary}">PUBLIC LANGUAGES (100 SQUARES)</text>`,
+    `<text x="32" y="42" font-size="14" font-weight="700" fill="${palette.secondary}">PUBLIC LANGUAGES (100 SQUARES)</text>`,
   ];
-  if (data.isSample) {
-    parts.push(`<text x="598" y="40" text-anchor="end" font-size="11.5" fill="${palette.secondary}">Sample data</text>`);
-  }
+  if (data.isSample) parts.push(`<text x="598" y="42" text-anchor="end" font-size="12" fill="${palette.secondary}">Sample data</text>`);
 
   const rawLangs = (data.languages || []).filter((l) => l.percent > 0);
   const top = rawLangs.slice(0, 5);
@@ -777,59 +636,37 @@ async function renderLanguages(config, data, palette, mode, fontReg, fontBold) {
 
   let textPool = 'PUBLIC LANGUAGES (100 SQUARES) Sample data 1 square = 1% of public repo code ';
   top.forEach((l, idx) => {
-    const y = 78 + idx * 38;
+    const y = 82 + idx * 42;
     const fill = langShades[idx % langShades.length];
     const pctStr = `${l.percent.toFixed(1)}%`;
     const delay = (0.25 + idx * 0.18).toFixed(2);
     parts.push(`<g class="leg-row" style="animation-delay:${delay}s">`);
-    parts.push(`  <rect x="324" y="${y - 12}" width="15" height="15" rx="3.5" fill="${fill}"/>`);
-    parts.push(`  <text x="350" y="${y}" font-size="14" font-weight="700" fill="${palette.text}">${escapeXml(l.name)}</text>`);
-    parts.push(`  <text x="596" y="${y}" text-anchor="end" font-size="13.5" fill="${palette.secondary}">${pctStr}</text>`);
+    parts.push(`  <rect x="324" y="${y - 13}" width="16" height="16" rx="4" fill="${fill}"/>`);
+    parts.push(`  <text x="350" y="${y}" font-size="15" font-weight="700" fill="${palette.text}">${escapeXml(l.name)}</text>`);
+    parts.push(`  <text x="596" y="${y}" text-anchor="end" font-size="14" fill="${palette.secondary}">${pctStr}</text>`);
     parts.push(`</g>`);
     textPool += `${l.name} ${pctStr} `;
   });
 
-  parts.push(`<text x="324" y="324" font-size="11.5" fill="${palette.secondary}">1 square = 1% of public repo code</text>`);
+  parts.push(`<text x="324" y="330" font-size="12.5" fill="${palette.secondary}">1 square = 1% of public repo code</text>`);
 
   const extraCss = `
     .lang-sq { animation: popLang 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
     .leg-row { animation: fadeLeg 12s ease infinite both; }
-    @keyframes popLang {
-      0% { opacity: 0; transform: scale(0.2); }
-      6% { opacity: 1; transform: scale(1.06); }
-      10% { opacity: 1; transform: scale(1); }
-      83% { opacity: 1; transform: scale(1); }
-      91% { opacity: 0; transform: scale(0.2); }
-      100% { opacity: 0; transform: scale(0.2); }
-    }
-    @keyframes fadeLeg {
-      0% { opacity: 0; transform: translateX(8px); }
-      8% { opacity: 1; transform: translateX(0); }
-      83% { opacity: 1; transform: translateX(0); }
-      91% { opacity: 0; }
-      100% { opacity: 0; }
-    }
+    @keyframes popLang { 0% { opacity: 0; transform: scale(0.2); } 6% { opacity: 1; transform: scale(1.06); } 10% { opacity: 1; transform: scale(1); } 83% { opacity: 1; transform: scale(1); } 91% { opacity: 0; transform: scale(0.2); } 100% { opacity: 0; transform: scale(0.2); } }
+    @keyframes fadeLeg { 0% { opacity: 0; transform: translateX(8px); } 8% { opacity: 1; transform: translateX(0); } 83% { opacity: 1; transform: translateX(0); } 91% { opacity: 0; } 100% { opacity: 0; } }
   `;
 
   const fontCss = await buildFontCss(fontReg, fontBold, textPool);
-  return wrapSvg({ width, height, fontCss, extraCss, body: parts.join('\n  '), title: `KRRISH Public Languages` });
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `${config.fullName} Public Languages` });
 }
 
-// 10. STREAK CARD (1280 x 268)
+// 7. STREAK CARD (1280 x 268)
 async function renderStreak(config, data, palette, mode, fontReg, fontBold) {
   const width = 1280;
   const height = 268;
-  const borderCol = mode === 'dark' ? '#4A2B82' : palette.border;
-  const texDot = mode === 'dark' ? '#A855F7' : '#7C3AED';
-  const parts = [
-    dotTexture('skDots', texDot, 18, 0.08),
-    `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="12" fill="${palette.card}" stroke="${borderCol}"/>`,
-    `<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="12" fill="url(#skDots)"/>`,
-    `<text x="36" y="38" font-size="13" font-weight="700" fill="${palette.secondary}">CONTRIBUTION STREAK · YEAR IN SQUARES</text>`,
-  ];
-  if (data.isSample) {
-    parts.push(`<text x="1244" y="38" text-anchor="end" font-size="11.5" fill="${palette.secondary}">Sample data</text>`);
-  }
+  const parts = [`<text x="36" y="40" font-size="14" font-weight="700" fill="${palette.secondary}">CONTRIBUTION STREAK · YEAR IN SQUARES</text>`];
+  if (data.isSample) parts.push(`<text x="1244" y="40" text-anchor="end" font-size="12" fill="${palette.secondary}">Sample data</text>`);
 
   const cal = data.calendar;
   const longest = cal.streaks.longest;
@@ -841,9 +678,7 @@ async function renderStreak(config, data, palette, mode, fontReg, fontBold) {
   const streakDates = [];
   for (const w of weeks) {
     for (const d of w) {
-      if (longest.start && longest.end && d.date >= longest.start && d.date <= longest.end && d.contributionCount > 0) {
-        streakDates.push(d.date);
-      }
+      if (longest.start && longest.end && d.date >= longest.start && d.date <= longest.end && d.contributionCount > 0) streakDates.push(d.date);
     }
   }
   const streakIdxMap = new Map(streakDates.map((dt, i) => [dt, i]));
@@ -864,9 +699,9 @@ async function renderStreak(config, data, palette, mode, fontReg, fontBold) {
     });
   });
 
-  parts.push(`<text x="36" y="204" font-size="11.5" fill="${palette.secondary}">Less</text>`);
-  palette.levels.forEach((col, i) => parts.push(`<rect x="${74 + i * 16}" y="193" width="12" height="12" rx="2.5" fill="${col}"/>`));
-  parts.push(`<text x="160" y="204" font-size="11.5" fill="${palette.secondary}">More · Longest streak highlights day by day</text>`);
+  parts.push(`<text x="36" y="206" font-size="12" fill="${palette.secondary}">Less</text>`);
+  palette.levels.forEach((col, i) => parts.push(`<rect x="${76 + i * 16}" y="195" width="12" height="12" rx="2.5" fill="${col}"/>`));
+  parts.push(`<text x="164" y="206" font-size="12" fill="${palette.secondary}">More · Longest streak lights up day by day</text>`);
 
   const panelX = 892;
   const boxes = [
@@ -875,15 +710,15 @@ async function renderStreak(config, data, palette, mode, fontReg, fontBold) {
     { label: 'Longest Streak', val: `${longest.length} days`, sub: formatDateRange(longest.start, longest.end), accent: true },
   ];
 
-  let textPool = 'CONTRIBUTION STREAK · YEAR IN SQUARES Sample data Less More · Longest streak highlights day by day ';
+  let textPool = 'CONTRIBUTION STREAK · YEAR IN SQUARES Sample data Less More · Longest streak lights up day by day ';
   boxes.forEach((b, i) => {
-    const by = 58 + i * 62;
+    const by = 56 + i * 64;
     const delay = (0.4 + i * 0.25).toFixed(2);
     parts.push(`<g class="stat-box" style="animation-delay:${delay}s">`);
-    parts.push(`  <rect x="${panelX}" y="${by}" width="352" height="52" rx="8" fill="${palette.levels[0]}" stroke="${b.accent ? palette.levels[3] : borderCol}" stroke-width="${b.accent ? 1.5 : 1}"/>`);
-    parts.push(`  <text x="${panelX + 16}" y="${by + 22}" font-size="12" fill="${palette.secondary}">${b.label}</text>`);
-    parts.push(`  <text x="${panelX + 16}" y="${by + 40}" font-size="11" fill="${palette.secondary}">${escapeXml(b.sub)}</text>`);
-    parts.push(`  <text x="${panelX + 336}" y="${by + 33}" text-anchor="end" font-size="18" font-weight="700" fill="${b.accent ? palette.levels[3] : palette.text}">${escapeXml(b.val)}</text>`);
+    parts.push(`  <rect x="${panelX}" y="${by}" width="352" height="54" rx="8" fill="${palette.levels[0]}" stroke="${b.accent ? palette.levels[3] : palette.border}" stroke-width="${b.accent ? 1.5 : 1}"/>`);
+    parts.push(`  <text x="${panelX + 16}" y="${by + 23}" font-size="13" fill="${palette.secondary}">${b.label}</text>`);
+    parts.push(`  <text x="${panelX + 16}" y="${by + 42}" font-size="11.5" fill="${palette.secondary}">${escapeXml(b.sub)}</text>`);
+    parts.push(`  <text x="${panelX + 336}" y="${by + 34}" text-anchor="end" font-size="18" font-weight="700" fill="${b.accent ? palette.levels[3] : palette.text}">${escapeXml(b.val)}</text>`);
     parts.push(`</g>`);
     textPool += `${b.label} ${b.val} ${b.sub} `;
   });
@@ -892,48 +727,92 @@ async function renderStreak(config, data, palette, mode, fontReg, fontBold) {
     .yr-sq { animation: yrPop 12s ease infinite both; }
     .streak-sq { animation: streakLight 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
     .stat-box { animation: boxSlide 12s ease infinite both; }
-    @keyframes yrPop {
-      0% { opacity: 0; transform: scale(0.3); }
-      6% { opacity: 1; transform: scale(1); }
-      84% { opacity: 1; transform: scale(1); }
-      92% { opacity: 0; transform: scale(0.3); }
-      100% { opacity: 0; transform: scale(0.3); }
-    }
-    @keyframes streakLight {
-      0% { fill: var(--base-c); opacity: 0; transform: scale(0.4); }
-      7% { fill: var(--hi-c); opacity: 1; transform: scale(1.25); }
-      14% { fill: ${streakBright}; opacity: 1; transform: scale(1); }
-      84% { fill: ${streakBright}; opacity: 1; transform: scale(1); }
-      92% { fill: var(--base-c); opacity: 0; transform: scale(0.4); }
-      100% { fill: var(--base-c); opacity: 0; transform: scale(0.4); }
-    }
-    @keyframes boxSlide {
-      0% { opacity: 0; transform: translateX(10px); }
-      8% { opacity: 1; transform: translateX(0); }
-      84% { opacity: 1; transform: translateX(0); }
-      92% { opacity: 0; }
-      100% { opacity: 0; }
-    }
+    @keyframes yrPop { 0% { opacity: 0; transform: scale(0.3); } 6% { opacity: 1; transform: scale(1); } 84% { opacity: 1; transform: scale(1); } 92% { opacity: 0; transform: scale(0.3); } 100% { opacity: 0; transform: scale(0.3); } }
+    @keyframes streakLight { 0% { fill: var(--base-c); opacity: 0; transform: scale(0.4); } 7% { fill: var(--hi-c); opacity: 1; transform: scale(1.25); } 14% { fill: ${streakBright}; opacity: 1; transform: scale(1); } 84% { fill: ${streakBright}; opacity: 1; transform: scale(1); } 92% { fill: var(--base-c); opacity: 0; transform: scale(0.4); } 100% { fill: var(--base-c); opacity: 0; transform: scale(0.4); } }
+    @keyframes boxSlide { 0% { opacity: 0; transform: translateX(10px); } 8% { opacity: 1; transform: translateX(0); } 84% { opacity: 1; transform: translateX(0); } 92% { opacity: 0; } 100% { opacity: 0; } }
   `;
 
   const fontCss = await buildFontCss(fontReg, fontBold, textPool);
-  return wrapSvg({ width, height, fontCss, extraCss, body: parts.join('\n  '), title: `KRRISH Contribution Streak` });
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `${config.fullName} Contribution Streak` });
 }
 
-// 11. LINK BUTTONS (300 x 96) & FOOTER (1280 x 104)
+// 8. PROJECTS HEADING (1280 x 76) & PROJECT CARDS (630 x 268)
+async function renderProjectsHeading(config, palette, mode, fontReg, fontBold) {
+  const width = 1280;
+  const height = 76;
+  const parts = [];
+  for (let i = 0; i < 6; i++) {
+    parts.push(`<rect class="sq p-dot" x="${32 + i * 16}" y="31" width="11" height="11" rx="2.5" fill="${palette.levels[1 + (i % 4)]}" style="animation-delay:${(i * 0.1).toFixed(2)}s"/>`);
+  }
+  parts.push(`<text x="142" y="43" font-size="16" font-weight="700" fill="${palette.text}">FEATURED PROJECTS</text>`);
+  parts.push(`<text x="1244" y="43" text-anchor="end" font-size="13" fill="${palette.secondary}">1NE FLEET · QuickBuy 10M · KisanQueue · DocDrift</text>`);
+
+  const extraCss = `
+    .p-dot { animation: pDot 12s ease infinite both; }
+    @keyframes pDot { 0% { opacity: 0; transform: scale(0.3); } 7% { opacity: 1; transform: scale(1); } 84% { opacity: 1; transform: scale(1); } 92% { opacity: 0; transform: scale(0.3); } 100% { opacity: 0; transform: scale(0.3); } }
+  `;
+  const fontCss = await buildFontCss(fontReg, fontBold, 'FEATURED PROJECTS 1NE FLEET · QuickBuy 10M · KisanQueue · DocDrift');
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: 'Featured Projects Heading' });
+}
+
+async function renderProjectCard(proj, idx, palette, mode, fontReg, fontBold) {
+  const width = 630;
+  const height = 268;
+  const parts = [];
+  const descLines = wrapText(proj.description, 62).slice(0, 5);
+  const baseDelay = (idx * 0.25).toFixed(2);
+
+  for (let i = 0; i < 4; i++) {
+    const fill = palette.levels[1 + ((i + idx) % 4)];
+    parts.push(`<rect class="sq pr-sq" x="${532 + i * 16}" y="24" width="11" height="11" rx="2.5" fill="${fill}" style="animation-delay:${(Number(baseDelay) + i * 0.08).toFixed(2)}s"/>`);
+  }
+
+  parts.push(`<g class="pr-body" style="animation-delay:${baseDelay}s">`);
+  parts.push(`  <rect x="28" y="22" width="14" height="14" rx="3" fill="${palette.levels[3]}"/>`);
+  parts.push(`  <text x="52" y="34" font-size="17" font-weight="700" fill="${palette.text}">${escapeXml(proj.name)}</text>`);
+  descLines.forEach((line, lIdx) => {
+    parts.push(`  <text x="28" y="${70 + lIdx * 24}" font-size="13.5" fill="${palette.secondary}">${escapeXml(line)}</text>`);
+  });
+
+  const footY = 230;
+  parts.push(`  <circle cx="34" cy="${footY - 4}" r="5.5" fill="${proj.languageColor || palette.levels[3]}"/>`);
+  parts.push(`  <text x="48" y="${footY}" font-size="13" font-weight="700" fill="${palette.text}">${escapeXml(proj.language)}</text>`);
+
+  let tagRight = 602;
+  for (let t = proj.tags.length - 1; t >= 0; t--) {
+    const tag = proj.tags[t];
+    const tagW = Math.max(66, tag.length * 8 + 22);
+    const tx = tagRight - tagW;
+    parts.push(`  <rect x="${tx}" y="${footY - 17}" width="${tagW}" height="25" rx="5" fill="${palette.levels[0]}" stroke="${palette.border}"/>`);
+    parts.push(`  <text x="${tx + tagW / 2}" y="${footY}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${palette.levels[3]}">${escapeXml(tag)}</text>`);
+    tagRight = tx - 8;
+  }
+  parts.push(`</g>`);
+
+  const extraCss = `
+    .pr-sq { animation: prSq 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
+    .pr-body { animation: prFade 12s ease infinite both; }
+    @keyframes prSq { 0% { opacity: 0; transform: scale(0.2); } 7% { opacity: 1; transform: scale(1); } 84% { opacity: 1; transform: scale(1); } 92% { opacity: 0; transform: scale(0.2); } 100% { opacity: 0; transform: scale(0.2); } }
+    @keyframes prFade { 0% { opacity: 0; transform: translateY(6px); } 8% { opacity: 1; transform: translateY(0); } 84% { opacity: 1; transform: translateY(0); } 92% { opacity: 0; } 100% { opacity: 0; } }
+  `;
+
+  const textPool = `${proj.name} ${descLines.join(' ')} ${proj.language} ${proj.tags.join(' ')}`;
+  const fontCss = await buildFontCss(fontReg, fontBold, textPool);
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `${proj.name} Project Card` });
+}
+
+// 9. LINK BUTTONS (300 x 96) & FOOTER (1280 x 104)
 async function renderLinkCard(link, idx, palette, mode, fontReg, fontBold) {
   const width = 300;
   const height = 96;
-  const borderCol = mode === 'dark' ? '#4A2B82' : palette.border;
   const iconColor = mode === 'dark' ? '#C084FC' : '#7C3AED';
   const delay = (idx * 0.18).toFixed(2);
   const parts = [
-    `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="10" fill="${palette.card}" stroke="${borderCol}"/>`,
     `<g class="lk-wrap" style="animation-delay:${delay}s">`,
-    `  <rect x="18" y="22" width="52" height="52" rx="10" fill="${palette.levels[0]}" stroke="${borderCol}"/>`,
+    `  <rect x="18" y="22" width="52" height="52" rx="10" fill="${palette.levels[0]}" stroke="${palette.border}"/>`,
     `  <g transform="translate(31, 35)">${getIconSvg(link.slug, iconColor, 26)}</g>`,
-    `  <text x="86" y="44" font-size="15" font-weight="700" fill="${palette.text}">${escapeXml(link.name)}</text>`,
-    `  <text x="86" y="65" font-size="11.5" fill="${palette.secondary}">${escapeXml(link.label)}</text>`,
+    `  <text x="86" y="44" font-size="15.5" font-weight="700" fill="${palette.text}">${escapeXml(link.name)}</text>`,
+    `  <text x="86" y="66" font-size="12" fill="${palette.secondary}">${escapeXml(link.label)}</text>`,
     `  <rect class="sq lk-sq" x="268" y="20" width="10" height="10" rx="2.5" fill="${palette.levels[3]}" style="animation-delay:${(idx * 0.18 + 0.1).toFixed(2)}s"/>`,
     `</g>`,
   ];
@@ -944,28 +823,21 @@ async function renderLinkCard(link, idx, palette, mode, fontReg, fontBold) {
     @keyframes lkSq { 0% { opacity: 0; transform: scale(0.2); } 8% { opacity: 1; transform: scale(1.2); } 12% { opacity: 1; transform: scale(1); } 84% { opacity: 1; transform: scale(1); } 92% { opacity: 0; transform: scale(0.2); } 100% { opacity: 0; transform: scale(0.2); } }
   `;
   const fontCss = await buildFontCss(fontReg, fontBold, `${link.name} ${link.label}`);
-  return wrapSvg({ width, height, fontCss, extraCss, body: parts.join('\n  '), title: `${link.name} Button` });
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `${link.name} Link Button` });
 }
 
 async function renderFooter(config, palette, mode, fontReg, fontBold) {
   const width = 1280;
   const height = 104;
-  const borderCol = mode === 'dark' ? '#4A2B82' : palette.border;
-  const parts = [
-    `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="12" fill="${palette.card}" stroke="${borderCol}"/>`,
-    `<text class="ft-cmd" x="36" y="58" font-size="14.5" font-weight="700" fill="${palette.text}">$ git push origin main</text>`,
-  ];
-
-  const barCount = 34;
-  for (let i = 0; i < barCount; i++) {
+  const parts = [`<text class="ft-cmd" x="36" y="58" font-size="15" font-weight="700" fill="${palette.text}">$ git push origin main</text>`];
+  for (let i = 0; i < 34; i++) {
     const x = 278 + i * 21;
-    const delay = (0.35 + (i / barCount) * 1.6).toFixed(2);
-    const fill = palette.levels[1 + Math.floor((i / barCount) * 3.5)];
+    const delay = (0.35 + (i / 34) * 1.6).toFixed(2);
+    const fill = palette.levels[1 + Math.floor((i / 34) * 3.5)];
     parts.push(`<rect x="${x}" y="42" width="15" height="15" rx="3" fill="${palette.levels[0]}"/>`);
     parts.push(`<rect class="sq ft-sq" x="${x}" y="42" width="15" height="15" rx="3" fill="${fill}" style="animation-delay:${delay}s"/>`);
   }
-
-  parts.push(`<text class="ft-done" x="1244" y="58" text-anchor="end" font-size="14" font-weight="700" fill="${palette.levels[3]}">Everything up-to-date</text>`);
+  parts.push(`<text class="ft-done" x="1244" y="58" text-anchor="end" font-size="14.5" font-weight="700" fill="${palette.levels[3]}">Everything up-to-date</text>`);
   const extraCss = `
     .ft-cmd { animation: ftCmd 12s ease infinite both; }
     .ft-sq { animation: ftSq 12s cubic-bezier(0.22,1,0.36,1) infinite both; }
@@ -975,7 +847,7 @@ async function renderFooter(config, palette, mode, fontReg, fontBold) {
     @keyframes ftDone { 0%, 16% { opacity: 0; transform: translateX(8px); } 22% { opacity: 1; transform: translateX(0); } 84% { opacity: 1; transform: translateX(0); } 92% { opacity: 0; } 100% { opacity: 0; } }
   `;
   const fontCss = await buildFontCss(fontReg, fontBold, '$ git push origin main Everything up-to-date');
-  return wrapSvg({ width, height, fontCss, extraCss, body: parts.join('\n  '), title: 'Footer — git push origin main' });
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: 'Footer — git push origin main' });
 }
 
 function pictureTag(baseName, alt, widthAttr) {
@@ -983,6 +855,11 @@ function pictureTag(baseName, alt, widthAttr) {
 }
 
 function buildReadme(config) {
+  const projects = config.projects.slice(0, 4);
+  const links = config.links.slice(0, 4);
+  const projLink = (i) => `<a href="${escapeXml(projects[i].url)}">${pictureTag(`project-${i + 1}`, `${projects[i].name} project card`, '49%')}</a>`;
+  const btnLink = (i) => `<a href="${escapeXml(links[i].url)}">${pictureTag(`link-${i + 1}`, `${links[i].name} link button`, '23%')}</a>`;
+
   const privRows = config.privateProjects
     .map((p) => `| ${p.num} | **${p.name}** — ${p.summary} | \`${p.repoLabel}\` | ${p.highlight} |`)
     .join('\n');
@@ -991,21 +868,34 @@ function buildReadme(config) {
     .map((p) => `| ${p.num} | **${p.name}** — ${p.summary} | [${p.repo}](${p.url}) | ${p.stack} |`)
     .join('\n');
 
-  const linkRow = config.links
-    .slice(0, 4)
-    .map((l, i) => `<a href="${escapeXml(l.url)}">${pictureTag(`link-${i + 1}`, `${l.name} link button`, '23%')}</a>`)
-    .join('\n');
-
   return `<div align="center">
 
-${pictureTag('hero', 'KRRISH — B.Tech CS & AI @ Newton School of Technology, Rishihood University', '100%')}
+${pictureTag('header', 'KRRISH — animated contribution-square portrait and name header', '100%')}
+
+${pictureTag('about', `${config.fullName} git log bio and timeline`, '100%')}
+
+${pictureTag('milestones', `${config.fullName} education and hackathon achievements`, '100%')}
+
+${pictureTag('stack', `${config.fullName} tech arsenal tiles`, '100%')}
 
 <p>
-${pictureTag('portrait', 'KRRISH terminal ASCII portrait', '49%')}
-${pictureTag('neofetch', 'KRRISH neofetch profile terminal', '49%')}
+${pictureTag('stats', `${config.fullName} public GitHub stats towers`, '49%')}
+${pictureTag('languages', `${config.fullName} 100-square public language breakdown`, '49%')}
 </p>
 
-${pictureTag('banner-built', "WHAT I'VE BUILT", '100%')}
+${pictureTag('streak', `${config.fullName} contribution calendar and streak`, '100%')}
+
+${pictureTag('projects-heading', 'Featured Projects heading', '100%')}
+
+<p>
+${projLink(0)}
+${projLink(1)}
+</p>
+
+<p>
+${projLink(2)}
+${projLink(3)}
+</p>
 
 </div>
 
@@ -1023,29 +913,11 @@ ${pubRows}
 
 <div align="center">
 
-${pictureTag('banner-arsenal', 'ARSENAL', '100%')}
-
-${pictureTag('arsenal', 'KRRISH tech stack arsenal', '100%')}
-
-${pictureTag('banner-builder', 'THE BUILDER', '100%')}
-
-${pictureTag('builder', 'KRRISH builder profile & vision terminal', '100%')}
-
-${pictureTag('banner-education', 'EDUCATION & HACKATHONS', '100%')}
-
-${pictureTag('education', 'KRRISH education & hackathon achievements terminal', '100%')}
-
-${pictureTag('banner-stats', 'GITHUB STATS', '100%')}
-
 <p>
-${pictureTag('stats', 'KRRISH public GitHub stats', '49%')}
-${pictureTag('languages', 'KRRISH public repository languages', '49%')}
-</p>
-
-${pictureTag('streak', 'KRRISH contribution calendar and streak', '100%')}
-
-<p>
-${linkRow}
+${btnLink(0)}
+${btnLink(1)}
+${btnLink(2)}
+${btnLink(3)}
 </p>
 
 ${pictureTag('footer', 'git push origin main — Everything up-to-date', '100%')}
@@ -1063,10 +935,10 @@ async function main() {
     data = buildSampleData(config.username);
   }
 
-  const [fontReg, fontBold, asciiLines] = await Promise.all([
+  const [fontReg, fontBold, portraitGrid] = await Promise.all([
     fs.readFile(FONT_REGULAR_PATH),
     fs.readFile(FONT_BOLD_PATH),
-    sampleAsciiPortrait(path.join(ROOT, config.avatar)),
+    samplePortraitGrid(path.join(ROOT, config.avatar)),
   ]);
 
   await fs.mkdir(CARDS_DIR, { recursive: true });
@@ -1076,26 +948,21 @@ async function main() {
   const writes = [];
   for (const mode of ['light', 'dark']) {
     const palette = config.colors[mode];
-    const tasks = [
-      ['hero', renderHero(config, palette, mode, fontReg, fontBold)],
-      ['portrait', renderPortraitTerminal(config, palette, mode, asciiLines, fontReg, fontBold)],
-      ['neofetch', renderNeofetchTerminal(config, palette, mode, fontReg, fontBold)],
-      ['banner-built', renderBanner("WHAT I'VE BUILT", palette, mode, fontReg, fontBold)],
-      ['banner-arsenal', renderBanner('ARSENAL', palette, mode, fontReg, fontBold)],
-      ['arsenal', renderArsenal(config, palette, mode, fontReg, fontBold)],
-      ['banner-builder', renderBanner('THE BUILDER', palette, mode, fontReg, fontBold)],
-      ['builder', renderBuilderTerminal(config, palette, mode, fontReg, fontBold)],
-      ['banner-education', renderBanner('EDUCATION & HACKATHONS', palette, mode, fontReg, fontBold)],
-      ['education', renderEducationTerminal(config, palette, mode, fontReg, fontBold)],
-      ['banner-stats', renderBanner('GITHUB STATS', palette, mode, fontReg, fontBold)],
+    const renderers = [
+      ['header', renderHeader(config, palette, mode, portraitGrid, fontReg, fontBold)],
+      ['about', renderAbout(config, palette, mode, fontReg, fontBold)],
+      ['milestones', renderMilestones(config, palette, mode, fontReg, fontBold)],
+      ['stack', renderStack(config, palette, mode, fontReg, fontBold)],
       ['stats', renderStats(config, data, palette, mode, fontReg, fontBold)],
       ['languages', renderLanguages(config, data, palette, mode, fontReg, fontBold)],
       ['streak', renderStreak(config, data, palette, mode, fontReg, fontBold)],
+      ['projects-heading', renderProjectsHeading(config, palette, mode, fontReg, fontBold)],
       ['footer', renderFooter(config, palette, mode, fontReg, fontBold)],
+      ...config.projects.slice(0, 4).map((p, i) => [`project-${i + 1}`, renderProjectCard(p, i, palette, mode, fontReg, fontBold)]),
       ...config.links.slice(0, 4).map((l, i) => [`link-${i + 1}`, renderLinkCard(l, i, palette, mode, fontReg, fontBold)]),
     ];
 
-    const resolved = await Promise.all(tasks.map(async ([name, p]) => [name, await p]));
+    const resolved = await Promise.all(renderers.map(async ([name, promise]) => [name, await promise]));
     for (const [name, svg] of resolved) {
       writes.push(fs.writeFile(path.join(CARDS_DIR, `${name}-${mode}.svg`), svg));
     }
@@ -1103,7 +970,7 @@ async function main() {
 
   writes.push(fs.writeFile(path.join(ROOT, 'README.md'), buildReadme(config)));
   await Promise.all(writes);
-  console.log(`Rendered ${writes.length - 1} purple SVG cards (light & dark) and README.md.`);
+  console.log(`Rendered ${writes.length - 1} purple square-grid SVG cards (light & dark) and README.md.`);
 }
 
 main().catch((err) => {
