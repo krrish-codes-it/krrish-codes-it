@@ -32,8 +32,10 @@
         animation: none !important;
         transition: none !important;
         opacity: 1 !important;
-        transform: none !important;
         stroke-dashoffset: 0 !important;
+      }
+      .sq, .tile, .commit-row, .fade-in, .leg-row, .stat-box, .pr-body, .lk-wrap, .ft-done {
+        transform: none !important;
       }
     }
   </style>

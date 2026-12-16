@@ -234,8 +234,10 @@ function wrapSvg({ width, height, palette, mode, fontCss, extraCss, body, title 
         animation: none !important;
         transition: none !important;
         opacity: 1 !important;
-        transform: none !important;
         stroke-dashoffset: 0 !important;
+      }
+      .sq, .tile, .commit-row, .fade-in, .leg-row, .stat-box, .pr-body, .lk-wrap, .ft-done {
+        transform: none !important;
       }
     }
   </style>
@@ -801,6 +803,172 @@ async function renderProjectCard(proj, idx, palette, mode, fontReg, fontBold) {
   return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `${proj.name} Project Card` });
 }
 
+// 9B. CONTRIBUTION ARENA · PAC-SNAKE (1280 x 272)
+async function renderArena(config, data, palette, mode, fontReg, fontBold) {
+  const width = 1280;
+  const height = 272;
+  const cal = data.calendar;
+  const weeks = cal.weeks.slice(-53);
+  const parts = [];
+
+  parts.push(`<text x="36" y="38" font-size="14" font-weight="700" fill="${palette.secondary}">CONTRIBUTION ARENA · PAC-SNAKE</text>`);
+  parts.push(`<text x="1244" y="38" text-anchor="end" font-size="12.5" fill="${palette.levels[3]}">SCORE: ${cal.totalContributions * 10} · PUBLIC GRAPH</text>`);
+
+  const gX = 36;
+  const gY = 56;
+  const pitch = 22.8;
+  const sqSize = 17;
+  const emptyCol = palette.levels[0];
+  const flashCol = mode === 'dark' ? '#F5F3FF' : '#4C1D95';
+
+  // Build serpentine path progress percentage (0..89) for each (col, row)
+  const cellPct = (col, row) => {
+    const rowStart = row * 13;
+    const progressInRow = row % 2 === 0 ? col / 52 : (52 - col) / 52;
+    return Math.min(89, Math.max(1, Math.round(rowStart + progressInRow * 11)));
+  };
+
+  const usedBuckets = new Set();
+  const pelletColor = mode === 'dark' ? '#6D28D9' : '#C084FC';
+
+  weeks.forEach((w, wIdx) => {
+    w.forEach((d, dIdx) => {
+      const x = (gX + wIdx * pitch).toFixed(1);
+      const y = (gY + dIdx * pitch).toFixed(1);
+      const cx = (gX + wIdx * pitch + sqSize / 2).toFixed(1);
+      const cy = (gY + dIdx * pitch + sqSize / 2).toFixed(1);
+      const lvl = d.level ?? 0;
+      const fill = palette.levels[lvl];
+      const p = cellPct(wIdx, dIdx);
+      usedBuckets.add(p);
+      if (lvl > 0) {
+        parts.push(`<rect class="sq eat-${p}" x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="3.5" fill="${fill}" style="--orig:${fill}"/>`);
+      } else {
+        parts.push(`<rect x="${x}" y="${y}" width="${sqSize}" height="${sqSize}" rx="3.5" fill="${emptyCol}" opacity="0.68"/>`);
+        if ((wIdx + dIdx) % 3 === 0) {
+          parts.push(`<circle class="pellet-${p}" cx="${cx}" cy="${cy}" r="2.2" fill="${pelletColor}" opacity="0.75"/>`);
+        }
+      }
+    });
+  });
+
+  // Trailing snake body segments + Pac-Man chomper gliding along the 7-row serpentine grid
+  // Static SVG transform places them neatly inside row 3 for static renderers / reduced-motion
+  const segColors = mode === 'dark'
+    ? ['#6D28D9', '#7C3AED', '#A855F7', '#C084FC']
+    : ['#C084FC', '#A855F7', '#7C3AED', '#5B21B6'];
+
+  const xLeft = (gX + sqSize / 2).toFixed(1);
+  const xRight = (gX + 52 * pitch + sqSize / 2).toFixed(1);
+  const rowY = (r) => (gY + r * pitch + sqSize / 2).toFixed(1);
+
+  segColors.forEach((sc, sIdx) => {
+    const delay = ((4 - sIdx) * 0.09).toFixed(2);
+    const staticX = (gX + (18 + sIdx) * pitch + sqSize / 2).toFixed(1);
+    parts.push(`<g class="pac-runner" transform="translate(${staticX}, ${rowY(3)})" style="animation-delay:${delay}s"><rect x="-7" y="-7" width="14" height="14" rx="4" fill="${sc}"/></g>`);
+  });
+
+  const pacFill = mode === 'dark' ? '#E9D5FF' : '#4C1D95';
+  const pacEye = mode === 'dark' ? '#1B1130' : '#F8F5FF';
+  const pacStaticX = (gX + 22 * pitch + sqSize / 2).toFixed(1);
+  parts.push(`
+    <g class="pac-runner" transform="translate(${pacStaticX}, ${rowY(3)})">
+      <g class="pac-dir">
+        <path class="jaw-top" d="M 0,0 L 10,-6 A 11,11 0 1,0 -10,-3 Z" fill="${pacFill}"/>
+        <path class="jaw-bot" d="M 0,0 L -10,3 A 11,11 0 1,0 10,6 Z" fill="${pacFill}"/>
+        <circle cx="2" cy="-5" r="1.8" fill="${pacEye}"/>
+      </g>
+    </g>
+  `);
+
+  // Tiny playful pixel ghost cruising along the bottom HUD lane
+  const ghostCol = mode === 'dark' ? '#A855F7' : '#7C3AED';
+  parts.push(`
+    <g class="ghost-patrol" transform="translate(640, 236)">
+      <path d="M0,10 C0,3 4,0 9,0 C14,0 18,3 18,10 L18,17 L14.5,14 L11.5,17 L9,14 L6.5,17 L3.5,14 L0,17 Z" fill="${ghostCol}"/>
+      <circle cx="6" cy="7" r="2" fill="#F8F5FF"/>
+      <circle cx="12" cy="7" r="2" fill="#F8F5FF"/>
+      <circle cx="6.8" cy="7" r="1" fill="#170B2B"/>
+      <circle cx="12.8" cy="7" r="1" fill="#170B2B"/>
+    </g>
+  `);
+
+  parts.push(`<line x1="36" y1="226" x2="1244" y2="226" stroke="${palette.border}" stroke-width="1"/>`);
+  parts.push(`<text x="36" y="250" font-size="12" fill="${palette.secondary}">PLAYER 1: <tspan font-weight="700" fill="${palette.text}">@${escapeXml(config.username)}</tspan> · CHOMP MODE ACTIVE</text>`);
+  parts.push(`<text x="1244" y="250" text-anchor="end" font-size="12" fill="${palette.secondary}">14s ARCADE LOOP · RESPAWNS EVERY CYCLE</text>`);
+
+  const runnerFrames = [
+    `0%   { transform: translate(${xLeft}px, ${rowY(0)}px); opacity: 1; }`,
+    `11%  { transform: translate(${xRight}px, ${rowY(0)}px); opacity: 1; }`,
+    `13%  { transform: translate(${xRight}px, ${rowY(1)}px); opacity: 1; }`,
+    `24%  { transform: translate(${xLeft}px, ${rowY(1)}px); opacity: 1; }`,
+    `26%  { transform: translate(${xLeft}px, ${rowY(2)}px); opacity: 1; }`,
+    `37%  { transform: translate(${xRight}px, ${rowY(2)}px); opacity: 1; }`,
+    `39%  { transform: translate(${xRight}px, ${rowY(3)}px); opacity: 1; }`,
+    `50%  { transform: translate(${xLeft}px, ${rowY(3)}px); opacity: 1; }`,
+    `52%  { transform: translate(${xLeft}px, ${rowY(4)}px); opacity: 1; }`,
+    `63%  { transform: translate(${xRight}px, ${rowY(4)}px); opacity: 1; }`,
+    `65%  { transform: translate(${xRight}px, ${rowY(5)}px); opacity: 1; }`,
+    `76%  { transform: translate(${xLeft}px, ${rowY(5)}px); opacity: 1; }`,
+    `78%  { transform: translate(${xLeft}px, ${rowY(6)}px); opacity: 1; }`,
+    `89%  { transform: translate(${xRight}px, ${rowY(6)}px); opacity: 1; }`,
+    `92%  { transform: translate(${xRight}px, ${rowY(6)}px); opacity: 0; }`,
+    `96%  { transform: translate(${xLeft}px, ${rowY(0)}px); opacity: 0; }`,
+    `100% { transform: translate(${xLeft}px, ${rowY(0)}px); opacity: 1; }`,
+  ].join('\n    ');
+
+  const eatRules = [...usedBuckets]
+    .sort((a, b) => a - b)
+    .map((p) => {
+      const pFlash = Math.min(91, p + 1);
+      const pGone = Math.min(92, p + 3);
+      return `
+    .eat-${p} { animation: kfEat${p} 14s linear infinite; }
+    .pellet-${p} { animation: kfPel${p} 14s linear infinite; }
+    @keyframes kfEat${p} {
+      0%, ${p}% { fill: var(--orig); transform: scale(1); opacity: 1; }
+      ${pFlash}% { fill: ${flashCol}; transform: scale(1.25); opacity: 1; }
+      ${pGone}%, 93% { fill: ${emptyCol}; transform: scale(0.8); opacity: 0.48; }
+      97%, 100% { fill: var(--orig); transform: scale(1); opacity: 1; }
+    }
+    @keyframes kfPel${p} {
+      0%, ${p}% { opacity: 0.75; }
+      ${pFlash}%, 93% { opacity: 0; }
+      97%, 100% { opacity: 0.75; }
+    }`;
+    })
+    .join('');
+
+  const extraCss = `
+    .pac-runner { animation: pacPath 14s linear infinite both; }
+    .pac-dir { animation: pacFace 14s steps(1, end) infinite; }
+    .jaw-top { transform-origin: 0 0; animation: chompTop 0.32s ease-in-out infinite alternate; }
+    .jaw-bot { transform-origin: 0 0; animation: chompBot 0.32s ease-in-out infinite alternate; }
+    .ghost-patrol { animation: ghostMove 14s ease-in-out infinite alternate; }
+    @keyframes pacPath { ${runnerFrames} }
+    @keyframes pacFace {
+      0%, 11% { transform: scaleX(1); }
+      12%, 24% { transform: scaleX(-1); }
+      25%, 37% { transform: scaleX(1); }
+      38%, 50% { transform: scaleX(-1); }
+      51%, 63% { transform: scaleX(1); }
+      64%, 76% { transform: scaleX(-1); }
+      77%, 100% { transform: scaleX(1); }
+    }
+    @keyframes chompTop { from { transform: rotate(0deg); } to { transform: rotate(-28deg); } }
+    @keyframes chompBot { from { transform: rotate(0deg); } to { transform: rotate(28deg); } }
+    @keyframes ghostMove {
+      0% { transform: translate(520px, 236px); }
+      100% { transform: translate(860px, 236px); }
+    }
+    ${eatRules}
+  `;
+
+  const textPool = `CONTRIBUTION ARENA · PAC-SNAKE SCORE: ${cal.totalContributions * 10} · PUBLIC GRAPH PLAYER 1: @${config.username} · CHOMP MODE ACTIVE 14s ARCADE LOOP · RESPAWNS EVERY CYCLE`;
+  const fontCss = await buildFontCss(fontReg, fontBold, textPool);
+  return wrapSvg({ width, height, palette, mode, fontCss, extraCss, body: parts.join('\n  '), title: `${config.fullName} Contribution Arena Pac-Snake` });
+}
+
 // 9. LINK BUTTONS (300 x 96) & FOOTER (1280 x 104)
 async function renderLinkCard(link, idx, palette, mode, fontReg, fontBold) {
   const width = 300;
@@ -913,6 +1081,8 @@ ${pubRows}
 
 <div align="center">
 
+${pictureTag('arena', `${config.fullName} Pac-Snake Contribution Arena`, '100%')}
+
 <p>
 ${btnLink(0)}
 ${btnLink(1)}
@@ -957,6 +1127,7 @@ async function main() {
       ['languages', renderLanguages(config, data, palette, mode, fontReg, fontBold)],
       ['streak', renderStreak(config, data, palette, mode, fontReg, fontBold)],
       ['projects-heading', renderProjectsHeading(config, palette, mode, fontReg, fontBold)],
+      ['arena', renderArena(config, data, palette, mode, fontReg, fontBold)],
       ['footer', renderFooter(config, palette, mode, fontReg, fontBold)],
       ...config.projects.slice(0, 4).map((p, i) => [`project-${i + 1}`, renderProjectCard(p, i, palette, mode, fontReg, fontBold)]),
       ...config.links.slice(0, 4).map((l, i) => [`link-${i + 1}`, renderLinkCard(l, i, palette, mode, fontReg, fontBold)]),

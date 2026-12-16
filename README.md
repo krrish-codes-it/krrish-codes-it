@@ -96,6 +96,12 @@
 
 <div align="center">
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/arena-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="profile/cards/arena-light.svg">
+  <img src="profile/cards/arena-dark.svg" alt="Krrish Raj Pac-Snake Contribution Arena" width="100%">
+</picture>
+
 <p>
 <a href="https://github.com/krrish-codes-it"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-1-dark.svg">

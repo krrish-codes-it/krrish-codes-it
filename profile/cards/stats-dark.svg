@@ -28,8 +28,10 @@
         animation: none !important;
         transition: none !important;
         opacity: 1 !important;
-        transform: none !important;
         stroke-dashoffset: 0 !important;
+      }
+      .sq, .tile, .commit-row, .fade-in, .leg-row, .stat-box, .pr-body, .lk-wrap, .ft-done {
+        transform: none !important;
       }
     }
   </style>
@@ -49,12 +51,13 @@
   <rect class="sq drop-blk" x="64" y="186" width="66" height="14" rx="3" fill="#A855F7" style="animation-delay:0.32s"/>
   <rect class="sq drop-blk" x="64" y="168" width="66" height="14" rx="3" fill="#A855F7" style="animation-delay:0.40s"/>
   <rect class="sq drop-blk" x="64" y="150" width="66" height="14" rx="3" fill="#D8B4FE" style="animation-delay:0.48s"/>
-  <text class="num-pop" x="97" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#F7F3FF" style="animation-delay:0.66s">49</text>
+  <text class="num-pop" x="97" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#F7F3FF" style="animation-delay:0.66s">47</text>
   <text x="97" y="300" text-anchor="middle" font-size="13" fill="#B2A3CE">Commits</text>
   <rect class="sq drop-blk" x="172" y="258" width="66" height="14" rx="3" fill="#4C1D95" style="animation-delay:0.22s"/>
   <rect class="sq drop-blk" x="172" y="240" width="66" height="14" rx="3" fill="#7C3AED" style="animation-delay:0.30s"/>
-  <rect class="sq drop-blk" x="172" y="222" width="66" height="14" rx="3" fill="#D8B4FE" style="animation-delay:0.38s"/>
-  <text class="num-pop" x="205" y="214" text-anchor="middle" font-size="17" font-weight="700" fill="#F7F3FF" style="animation-delay:0.56s">5</text>
+  <rect class="sq drop-blk" x="172" y="222" width="66" height="14" rx="3" fill="#A855F7" style="animation-delay:0.38s"/>
+  <rect class="sq drop-blk" x="172" y="204" width="66" height="14" rx="3" fill="#D8B4FE" style="animation-delay:0.46s"/>
+  <text class="num-pop" x="205" y="196" text-anchor="middle" font-size="17" font-weight="700" fill="#F7F3FF" style="animation-delay:0.64s">7</text>
   <text x="205" y="300" text-anchor="middle" font-size="13" fill="#B2A3CE">PRs</text>
   <rect class="sq drop-blk" x="280" y="258" width="66" height="14" rx="3" fill="#1B1130" style="animation-delay:0.44s"/>
   <text class="num-pop" x="313" y="250" text-anchor="middle" font-size="17" font-weight="700" fill="#F7F3FF" style="animation-delay:0.62s">0</text>

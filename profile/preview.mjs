@@ -52,6 +52,7 @@ function renderReadmeStack(mode, config) {
     </div>
     ${renderTable('Featured private projects', ['#', 'Project', 'Repository', 'Highlight'], privRows)}
     ${renderTable('Public repositories', ['#', 'Project', 'Repository', 'Stack'], pubRows)}
+    ${img('arena', '100%')}
     <div style="display:flex;justify-content:space-between;gap:2.6%;margin-top:8px;">
       ${config.links.slice(0, 4).map((l, i) => `<a href="${l.url}" target="_blank" style="width:23%;display:block;">${img(`link-${i + 1}`, '100%')}</a>`).join('\n      ')}
     </div>
