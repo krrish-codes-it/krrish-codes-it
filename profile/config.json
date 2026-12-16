@@ -1,0 +1,175 @@
+{
+  "username": "krrish-codes-it",
+  "fullName": "Krrish Raj",
+  "headerName": "Krrish",
+  "role": "B.Tech CS & AI · Newton School of Technology, Rishihood Univ.",
+  "tagline": "Full-Stack & AI Builder · 1NE FLEET · SIH & Hackathon Enthusiast",
+  "location": "Sonipat, Delhi NCR · India",
+  "education": {
+    "institute": "Newton School of Technology (NST)",
+    "university": "Rishihood University",
+    "degree": "B.Tech – Computer Science & AI",
+    "philosophy": "Build. Learn. Experiment. Improve. Repeat.",
+    "quote": "Technology is not just about writing code; it is about creating solutions that make a difference."
+  },
+  "interests": [
+    "AI & Machine Learning",
+    "Backend & API Engineering",
+    "Full-Stack Applications",
+    "Python & SQL Databases",
+    "DSA & Problem Solving",
+    "Product & Entrepreneurship"
+  ],
+  "achievements": [
+    {
+      "title": "Zerodha Varsity Quizathon — 2nd Prize",
+      "detail": "Won ₹9,100 prize money · Financial literacy & analytical thinking",
+      "badge": "₹9,100"
+    },
+    {
+      "title": "SIH26187 — Ministry of Home Affairs",
+      "detail": "Border Surveillance CCTV problem statement exploration",
+      "badge": "SIH"
+    },
+    {
+      "title": "SIH26032 — Dept. of Consumer Affairs",
+      "detail": "Farmer Procurement Management System (KisanQueue prototype)",
+      "badge": "SIH"
+    },
+    {
+      "title": "SIH26003 — Ministry of DoNER",
+      "detail": "Dementia-focused cognitive games & memory assistance",
+      "badge": "SIH"
+    }
+  ],
+  "avatar": "profile/avatar.jpg",
+  "about": [
+    {
+      "hash": "a1f9c2d",
+      "ref": "HEAD -> main",
+      "date": "Now",
+      "message": "feat(1ne-fleet): Capacitor 8 campus ride pooling, live Uber bridge & E2EE chat"
+    },
+    {
+      "hash": "7e4b810",
+      "ref": "",
+      "date": "This week",
+      "message": "learn(cs-ai): Python, FastAPI, SQLAlchemy, DSA, AI/ML & database systems"
+    },
+    {
+      "hash": "3c9d504",
+      "ref": "",
+      "date": "Last month",
+      "message": "ship(hackathons): DocDrift (Lead @ BIG 4), KisanQueue (SIH26032) & QuickBuy 10M"
+    },
+    {
+      "hash": "9b2a117",
+      "ref": "",
+      "date": "Nov 2026",
+      "message": "award(zerodha): secured 2nd prize (₹9,100) at Zerodha Varsity Quizathon"
+    },
+    {
+      "hash": "0d4e8f1",
+      "ref": "",
+      "date": "Sep 2026",
+      "message": "init(nst): B.Tech CS & AI at Newton School of Technology, Rishihood University"
+    }
+  ],
+  "stack": [
+    { "name": "JavaScript", "slug": "javascript" },
+    { "name": "TypeScript", "slug": "typescript" },
+    { "name": "React", "slug": "react" },
+    { "name": "Next.js", "slug": "nextdotjs" },
+    { "name": "Node.js", "slug": "nodedotjs" },
+    { "name": "Python", "slug": "python" },
+    { "name": "FastAPI", "slug": "fastapi" },
+    { "name": "SQLAlchemy", "slug": "sqlalchemy" },
+    { "name": "SQLite", "slug": "sqlite" },
+    { "name": "Tailwind CSS", "slug": "tailwindcss" },
+    { "name": "HTML5", "slug": "html5" },
+    { "name": "Capacitor", "slug": "capacitor" },
+    { "name": "Convex", "slug": "convex" },
+    { "name": "Git", "slug": "git" },
+    { "name": "GitHub", "slug": "github" },
+    { "name": "VS Code", "slug": "vscode" }
+  ],
+  "extraTools": "macOS Terminal · Zsh · Homebrew · JWT · Swagger/OpenAPI · Canva · OpenMTP · School Portal (HTML/Git)",
+  "projects": [
+    {
+      "name": "1NE FLEET (OneFleet)",
+      "url": "https://github.com/Akshat-xe/1NE-FLEET",
+      "description": "Student ride-sharing & live cab fare aggregator (Capacitor 8 + Convex Cloud). Runs an isolated phone-local Uber bridge (zero server leak), OSRM road snapping on Leaflet maps, ride creation/discovery, luggage & seat tracking, expense splitting & E2EE campus chat in an Obsidian Orange GradualBlur UI.",
+      "language": "JavaScript",
+      "languageColor": "#F1E05A",
+      "tags": ["Capacitor 8", "Convex Cloud", "Obsidian UI"]
+    },
+    {
+      "name": "Quick-Apps (QuickBuy 10M)",
+      "url": "https://github.com/krrish-codes-it/Quick-Apps",
+      "description": "Real-time quick-commerce price comparison & multi-cart aggregator across Blinkit, Zepto, Instamart, Flipkart Minutes & BB Now with live dark-store telemetry radar, dynamic pincode geocoding, saved baskets & 19/19 passing tests.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["Next.js 16", "Tailwind v4", "19/19 Tests"]
+    },
+    {
+      "name": "KisanQueue",
+      "url": "https://github.com/krrish-codes-it?tab=repositories",
+      "description": "Smart India Hackathon (SIH26032) farmer procurement management system organizing mandi queues, slot booking & farmer workflows. Built with Python, FastAPI REST APIs, SQLAlchemy ORM, SQLite, JWT auth, RBAC & Swagger / OpenAPI docs.",
+      "language": "Python",
+      "languageColor": "#3572A5",
+      "tags": ["SIH26032", "FastAPI", "JWT + SQLite"]
+    },
+    {
+      "name": "DocDrift",
+      "url": "https://github.com/krrish-codes-it?tab=repositories",
+      "description": "Collaborative hackathon project led as Team Lead of BIG 4 (Krrish Raj, Kushal Singla, Saksham Bist, Rudra Sharma). Detects inconsistencies between software documentation and live codebases using automated analysis and AI-assisted drift evaluation.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["Team Lead", "BIG 4", "AI Analysis"]
+    }
+  ],
+  "links": [
+    {
+      "name": "GitHub",
+      "label": "@krrish-codes-it",
+      "slug": "github",
+      "url": "https://github.com/krrish-codes-it"
+    },
+    {
+      "name": "Repositories",
+      "label": "Projects & Code",
+      "slug": "git",
+      "url": "https://github.com/krrish-codes-it?tab=repositories"
+    },
+    {
+      "name": "Quick-Apps",
+      "label": "Featured Repo",
+      "slug": "nextdotjs",
+      "url": "https://github.com/krrish-codes-it/Quick-Apps"
+    },
+    {
+      "name": "Email",
+      "label": "krrishska@gmail.com",
+      "slug": "gmail",
+      "url": "mailto:krrishska@gmail.com"
+    }
+  ],
+  "colors": {
+    "light": {
+      "card": "#FBF3EC",
+      "border": "#EAD3CC",
+      "text": "#1E0B0C",
+      "secondary": "#7A5E5A",
+      "levels": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"],
+      "portrait": ["#F1E2DD", "#F9D8D3", "#F7C6BF", "#F3A39A", "#F08A80", "#E1141A", "#9A0B10"]
+    },
+    "dark": {
+      "card": "#140A0B",
+      "border": "#2E1A1C",
+      "text": "#FBF3EC",
+      "secondary": "#A98F8B",
+      "levels": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"],
+      "portrait": ["#24100F", "#3F0F11", "#5A0D12", "#7C1015", "#9A1218", "#E1141A", "#FF5A5E"]
+    }
+  }
+}
