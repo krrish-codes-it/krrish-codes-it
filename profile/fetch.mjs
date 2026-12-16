@@ -8,6 +8,7 @@ const CONFIG_PATH = path.join(__dirname, 'config.json');
 const DATA_DIR = path.join(__dirname, 'data');
 const OUT_PATH = path.join(DATA_DIR, 'github.json');
 
+// Public-only GraphQL query: never exposes private repository names, languages, or restricted counts
 const GRAPHQL_QUERY = `
 query($login: String!) {
   user(login: $login) {
@@ -20,7 +21,6 @@ query($login: String!) {
       totalCommitContributions
       totalPullRequestContributions
       totalIssueContributions
-      restrictedContributionsCount
       contributionCalendar {
         totalContributions
         weeks {
@@ -32,12 +32,11 @@ query($login: String!) {
         }
       }
     }
-    repositories(first: 100, ownerAffiliations: OWNER, isFork: false, orderBy: { field: UPDATED_AT, direction: DESC }) {
+    repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false, orderBy: { field: UPDATED_AT, direction: DESC }) {
       totalCount
       nodes {
         name
         stargazerCount
-        isPrivate
         languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
           edges {
             size
@@ -73,7 +72,6 @@ function computeStreaks(days) {
 
   let current = { length: 0, start: null, end: null };
   if (days.length > 0) {
-    // Allow today to be 0 if yesterday had contributions (standard GitHub streak behavior)
     let idx = days.length - 1;
     if (days[idx].contributionCount === 0 && idx > 0 && days[idx - 1].contributionCount > 0) {
       idx -= 1;
@@ -181,7 +179,7 @@ async function main() {
     username: user.login,
     followers: user.followers.totalCount,
     stats: {
-      commits: cc.totalCommitContributions + (cc.restrictedContributionsCount || 0),
+      commits: cc.totalCommitContributions,
       prs: cc.totalPullRequestContributions,
       issues: cc.totalIssueContributions,
       stars: totalStars,
@@ -197,7 +195,7 @@ async function main() {
 
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.writeFile(OUT_PATH, JSON.stringify(payload, null, 2));
-  console.log(`Saved GitHub data for ${username} to ${path.relative(ROOT, OUT_PATH)}`);
+  console.log(`Saved public GitHub data for ${username} to ${path.relative(ROOT, OUT_PATH)}`);
 }
 
 main().catch((err) => {

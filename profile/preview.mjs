@@ -8,30 +8,56 @@ const ROOT = path.resolve(__dirname, '..');
 const CONFIG_PATH = path.join(__dirname, 'config.json');
 const DATA_PATH = path.join(__dirname, 'data', 'github.json');
 
+function renderTable(title, headers, rowsHtml) {
+  return `
+    <h3 style="margin:20px 0 10px;font-size:16px;font-weight:600;">${title}</h3>
+    <table class="gh-table">
+      <thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
+}
+
 function renderReadmeStack(mode, config) {
   const img = (name, width) =>
     `<img src="/profile/cards/${name}-${mode}.svg" alt="${name}" style="width:${width};display:inline-block;vertical-align:top;border-radius:8px;">`;
 
+  const privRows = config.privateProjects
+    .map(
+      (p) =>
+        `<tr><td>${p.num}</td><td><strong>${p.name}</strong> — ${p.summary}</td><td><code>${p.repoLabel}</code></td><td>${p.highlight}</td></tr>`
+    )
+    .join('');
+
+  const pubRows = config.publicProjects
+    .map(
+      (p) =>
+        `<tr><td>${p.num}</td><td><strong>${p.name}</strong> — ${p.summary}</td><td><a href="${p.url}" target="_blank">${p.repo}</a></td><td>${p.stack}</td></tr>`
+    )
+    .join('');
+
   return `
-  <div class="readme-stack" style="display:flex;flex-direction:column;gap:12px;">
-    ${img('header', '100%')}
-    ${img('about', '100%')}
-    ${img('milestones', '100%')}
-    ${img('stack', '100%')}
+  <div class="readme-stack" style="display:flex;flex-direction:column;gap:14px;">
+    ${img('hero', '100%')}
+    <div style="display:flex;justify-content:space-between;gap:2%;">
+      ${img('portrait', '49%')}
+      ${img('neofetch', '49%')}
+    </div>
+    ${img('banner-built', '100%')}
+    ${renderTable('Featured private projects', ['#', 'Project', 'Repository', 'Highlight'], privRows)}
+    ${renderTable('Public repositories', ['#', 'Project', 'Repository', 'Stack'], pubRows)}
+    ${img('banner-arsenal', '100%')}
+    ${img('arsenal', '100%')}
+    ${img('banner-builder', '100%')}
+    ${img('builder', '100%')}
+    ${img('banner-education', '100%')}
+    ${img('education', '100%')}
+    ${img('banner-stats', '100%')}
     <div style="display:flex;justify-content:space-between;gap:2%;">
       ${img('stats', '49%')}
       ${img('languages', '49%')}
     </div>
     ${img('streak', '100%')}
-    ${img('projects-heading', '100%')}
-    <div style="display:flex;justify-content:space-between;gap:2%;">
-      <a href="${config.projects[0].url}" target="_blank" style="width:49%;display:block;">${img('project-1', '100%')}</a>
-      <a href="${config.projects[1].url}" target="_blank" style="width:49%;display:block;">${img('project-2', '100%')}</a>
-    </div>
-    <div style="display:flex;justify-content:space-between;gap:2%;">
-      <a href="${config.projects[2].url}" target="_blank" style="width:49%;display:block;">${img('project-3', '100%')}</a>
-      <a href="${config.projects[3].url}" target="_blank" style="width:49%;display:block;">${img('project-4', '100%')}</a>
-    </div>
     <div style="display:flex;justify-content:space-between;gap:2.6%;">
       ${config.links.slice(0, 4).map((l, i) => `<a href="${l.url}" target="_blank" style="width:23%;display:block;">${img(`link-${i + 1}`, '100%')}</a>`).join('\n      ')}
     </div>
@@ -58,7 +84,8 @@ function buildHtml(config, ghData) {
       --border: #30363d;
       --text: #e6edf3;
       --muted: #8b949e;
-      --accent: #ff5a5e;
+      --link: #4493f8;
+      --accent: #f78166;
       --btn-bg: #21262d;
     }
     :root[data-theme="light"] {
@@ -69,6 +96,7 @@ function buildHtml(config, ghData) {
       --border: #d0d7de;
       --text: #1f2328;
       --muted: #656d76;
+      --link: #0969da;
       --accent: #e1141a;
       --btn-bg: #f6f8fa;
     }
@@ -94,94 +122,50 @@ function buildHtml(config, ghData) {
     .gh-nav { display: flex; gap: 20px; font-size: 13px; color: var(--muted); }
     .gh-nav span.active { color: var(--text); font-weight: 600; border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
     .theme-btn {
-      background: var(--btn-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--btn-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .layout {
-      max-width: 1240px;
-      margin: 28px auto;
-      padding: 0 24px 64px;
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 28px;
-      align-items: start;
+      max-width: 1240px; margin: 28px auto; padding: 0 24px 64px;
+      display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start;
     }
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
     .sidebar { display: flex; flex-direction: column; gap: 14px; }
-    .avatar-wrap { position: relative; width: 260px; height: 260px; }
     .avatar {
       width: 260px; height: 260px; border-radius: 50%;
       border: 2px solid var(--border); object-fit: cover; background: var(--subtle-bg);
-    }
-    .status-pill {
-      margin-top: -10px;
-      background: var(--subtle-bg);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 12px;
-      color: var(--muted);
-      width: fit-content;
     }
     .name-h1 { font-size: 24px; font-weight: 700; margin: 4px 0 0; }
     .handle-h2 { font-size: 18px; font-weight: 300; color: var(--muted); margin: 0; }
     .bio { font-size: 14px; line-height: 1.5; margin: 4px 0; }
     .meta-list { display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--muted); }
     .meta-list strong { color: var(--text); }
-    .side-box {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      font-size: 12.5px;
-    }
-    .side-box h3 { font-size: 13px; margin: 0 0 8px; }
-    .pill {
-      display: inline-block;
-      border: 1px solid var(--border);
-      background: var(--subtle-bg);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 11.5px;
-      margin: 2px 4px 2px 0;
-    }
     .readme-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--card-bg);
-      padding: 20px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--card-bg); padding: 22px;
     }
     .readme-header {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
+      font-size: 12px; color: var(--muted); margin-bottom: 14px;
+      display: flex; justify-content: space-between;
+    }
+    .gh-table {
+      width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.45;
+    }
+    .gh-table th, .gh-table td {
+      border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top;
+    }
+    .gh-table th { background: var(--subtle-bg); font-weight: 600; }
+    .gh-table tr:nth-child(2n) td { background: rgba(127,127,127,0.04); }
+    .gh-table a { color: var(--link); text-decoration: none; }
+    .gh-table a:hover { text-decoration: underline; }
+    .gh-table code {
+      background: var(--subtle-bg); padding: 2px 6px; border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
     }
     .mode-panel { display: none; }
     html[data-theme="dark"] .mode-dark { display: block; }
     html[data-theme="light"] .mode-light { display: block; }
-    .pins-grid {
-      margin-top: 24px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-    .pin-card {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
-      background: var(--card-bg);
-    }
-    .pin-card a { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 14px; }
-    .pin-card p { margin: 6px 0 10px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -201,50 +185,27 @@ function buildHtml(config, ghData) {
 
   <main class="layout">
     <aside class="sidebar">
-      <div class="avatar-wrap">
-        <img class="avatar" src="https://github.com/${config.username}.png" onerror="this.onerror=null;this.src='/profile/avatar.jpg'" alt="${config.fullName} GitHub Avatar">
-      </div>
-      <div class="status-pill">🚀 Building 1NE FLEET &amp; AI Systems</div>
+      <img class="avatar" src="https://github.com/${config.username}.png" onerror="this.onerror=null;this.src='/profile/avatar.jpg'" alt="${config.fullName} GitHub Avatar">
       <div>
         <h1 class="name-h1">${config.fullName}</h1>
         <p class="handle-h2">${config.username}</p>
       </div>
-      <p class="bio">${config.role} · ${config.tagline}</p>
+      <p class="bio">${config.role}</p>
       <div class="meta-list">
-        <div>👥 <strong>${followers}</strong> follower · NST / Rishihood</div>
-        <div>🎓 Newton School of Technology</div>
-        <div>🏛️ Rishihood University</div>
+        <div>👥 <strong>${followers}</strong> follower</div>
+        <div>🏛️ Newton School of Technology, Rishihood University</div>
         <div>📍 ${config.location}</div>
-        <div>✉️ krrishska@gmail.com</div>
-      </div>
-      <div class="side-box">
-        <h3>Highlights</h3>
-        <span class="pill">🏆 Zerodha Quizathon 2nd (₹9,100)</span>
-        <span class="pill">⚡ SIH26187 · SIH26032 · SIH26003</span>
-        <span class="pill">🚗 1NE FLEET Builder</span>
-        <span class="pill">🧭 DocDrift Team Lead (BIG 4)</span>
+        <div>✉️ ${config.email}</div>
       </div>
     </aside>
 
-    <section>
-      <div class="readme-box">
-        <div class="readme-header">
-          <span>${config.username} / README.md</span>
-          <span>12s CSS Square Loop · Animated SVG Cards</span>
-        </div>
-        <div class="mode-panel mode-dark">${renderReadmeStack('dark', config)}</div>
-        <div class="mode-panel mode-light">${renderReadmeStack('light', config)}</div>
+    <section class="readme-box">
+      <div class="readme-header">
+        <span>${config.username} / README.md</span>
+        <span>Public Repositories Only · Animated Terminal &amp; Square Cards</span>
       </div>
-
-      <div class="pins-grid">
-        ${config.projects.map((p) => `
-          <div class="pin-card">
-            <a href="${p.url}" target="_blank">${p.name}</a>
-            <p>${p.description}</p>
-            <span style="font-size:12px;color:var(--muted);">● ${p.language} · ${p.tags.join(' · ')}</span>
-          </div>
-        `).join('')}
-      </div>
+      <div class="mode-panel mode-dark">${renderReadmeStack('dark', config)}</div>
+      <div class="mode-panel mode-light">${renderReadmeStack('light', config)}</div>
     </section>
   </main>
 
