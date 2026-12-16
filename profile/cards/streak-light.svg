@@ -395,10 +395,10 @@
   <rect class="sq yr-sq" x="769.2" y="159.6" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.89s"/>
   <rect class="sq yr-sq" x="784.8" y="66.0" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.91s"/>
   <rect class="sq yr-sq" x="784.8" y="81.6" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.91s"/>
-  <rect class="sq yr-sq" x="784.8" y="97.2" width="12" height="12" rx="2.5" fill="#E1141A" style="animation-delay:0.91s"/>
+  <rect class="sq yr-sq" x="784.8" y="97.2" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.91s"/>
   <rect class="sq yr-sq" x="784.8" y="112.8" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.91s"/>
   <rect class="sq yr-sq" x="784.8" y="128.4" width="12" height="12" rx="2.5" fill="#E1141A" style="animation-delay:0.91s"/>
-  <rect class="sq yr-sq" x="784.8" y="144.0" width="12" height="12" rx="2.5" fill="#F7C6BF" style="animation-delay:0.91s"/>
+  <rect class="sq yr-sq" x="784.8" y="144.0" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.91s"/>
   <rect class="sq yr-sq" x="784.8" y="159.6" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.91s"/>
   <rect class="sq yr-sq" x="800.4" y="66.0" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.92s"/>
   <rect class="sq yr-sq" x="800.4" y="81.6" width="12" height="12" rx="2.5" fill="#F08A80" style="animation-delay:0.92s"/>
@@ -412,7 +412,7 @@
   <rect class="sq yr-sq" x="816.0" y="97.2" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.94s"/>
   <rect class="sq yr-sq" x="816.0" y="112.8" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.94s"/>
   <rect class="sq yr-sq" x="816.0" y="128.4" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.94s"/>
-  <rect class="sq yr-sq" x="816.0" y="144.0" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.94s"/>
+  <rect class="sq yr-sq" x="816.0" y="144.0" width="12" height="12" rx="2.5" fill="#F7C6BF" style="animation-delay:0.94s"/>
   <rect class="sq yr-sq" x="816.0" y="159.6" width="12" height="12" rx="2.5" fill="#9A0B10" style="animation-delay:0.94s"/>
   <rect class="sq yr-sq" x="831.6" y="66.0" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.96s"/>
   <rect class="sq yr-sq" x="831.6" y="81.6" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.96s"/>
@@ -424,7 +424,7 @@
   <rect class="sq yr-sq" x="847.2" y="66.0" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.98s"/>
   <rect class="sq yr-sq" x="847.2" y="81.6" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.98s"/>
   <rect class="sq yr-sq" x="847.2" y="97.2" width="12" height="12" rx="2.5" fill="#F1E2DD" style="animation-delay:0.98s"/>
-  <rect class="sq yr-sq" x="847.2" y="112.8" width="12" height="12" rx="2.5" fill="#F08A80" style="animation-delay:0.98s"/>
+  <rect class="sq yr-sq" x="847.2" y="112.8" width="12" height="12" rx="2.5" fill="#E1141A" style="animation-delay:0.98s"/>
   <text x="36" y="204" font-size="11.5" fill="#7A5E5A">Less</text>
   <rect x="74" y="193" width="12" height="12" rx="2.5" fill="#F1E2DD"/>
   <rect x="90" y="193" width="12" height="12" rx="2.5" fill="#F7C6BF"/>
@@ -436,7 +436,7 @@
     <rect x="892" y="58" width="352" height="52" rx="8" fill="#F1E2DD" stroke="#EAD3CC" stroke-width="1"/>
     <text x="908" y="80" font-size="12" fill="#7A5E5A">Public Contributions</text>
     <text x="908" y="98" font-size="11" fill="#7A5E5A">Past 12 months</text>
-    <text x="1228" y="91" text-anchor="end" font-size="18" font-weight="700" fill="#1E0B0C">68</text>
+    <text x="1228" y="91" text-anchor="end" font-size="18" font-weight="700" fill="#1E0B0C">64</text>
   </g>
   <g class="stat-box" style="animation-delay:0.65s">
     <rect x="892" y="120" width="352" height="52" rx="8" fill="#F1E2DD" stroke="#EAD3CC" stroke-width="1"/>
