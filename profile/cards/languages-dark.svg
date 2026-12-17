@@ -151,12 +151,12 @@
   <g class="leg-row" style="animation-delay:0.43s">
     <rect x="324" y="111" width="16" height="16" rx="4" fill="#A855F7"/>
     <text x="350" y="124" font-size="15" font-weight="700" fill="#F7F3FF">JavaScript</text>
-    <text x="596" y="124" text-anchor="end" font-size="14" fill="#B2A3CE">23.1%</text>
+    <text x="596" y="124" text-anchor="end" font-size="14" fill="#B2A3CE">23.3%</text>
   </g>
   <g class="leg-row" style="animation-delay:0.61s">
     <rect x="324" y="153" width="16" height="16" rx="4" fill="#7C3AED"/>
     <text x="350" y="166" font-size="15" font-weight="700" fill="#F7F3FF">HTML</text>
-    <text x="596" y="166" text-anchor="end" font-size="14" fill="#B2A3CE">15.0%</text>
+    <text x="596" y="166" text-anchor="end" font-size="14" fill="#B2A3CE">14.9%</text>
   </g>
   <g class="leg-row" style="animation-delay:0.79s">
     <rect x="324" y="195" width="16" height="16" rx="4" fill="#4C1D95"/>
