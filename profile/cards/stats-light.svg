@@ -69,7 +69,7 @@
   <rect class="sq drop-blk" x="496" y="222" width="66" height="14" rx="3" fill="#A855F7" style="animation-delay:1.04s"/>
   <rect class="sq drop-blk" x="496" y="204" width="66" height="14" rx="3" fill="#7C3AED" style="animation-delay:1.12s"/>
   <rect class="sq drop-blk" x="496" y="186" width="66" height="14" rx="3" fill="#4C1D95" style="animation-delay:1.20s"/>
-  <text class="num-pop" x="529" y="178" text-anchor="middle" font-size="17" font-weight="700" fill="#170B2B" style="animation-delay:1.38s">11</text>
+  <text class="num-pop" x="529" y="178" text-anchor="middle" font-size="17" font-weight="700" fill="#170B2B" style="animation-delay:1.38s">12</text>
   <text x="529" y="300" text-anchor="middle" font-size="13" fill="#6B5B8A">Repos</text>
   <line x1="32" y1="316" x2="598" y2="316" stroke="#DDD0F8" stroke-width="1"/>
   <text x="32" y="340" font-size="13" fill="#6B5B8A">Public repos only · Followers: <tspan font-weight="700" fill="#170B2B">1</tspan></text>
