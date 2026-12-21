@@ -1638,6 +1638,7 @@
   <rect x="1198.8" y="170.0" width="17" height="17" rx="3.5" fill="#ECE4FC" opacity="0.68"/>
   <rect class="sq eat-89" x="1198.8" y="192.8" width="17" height="17" rx="3.5" fill="#D8B4FE" style="--orig:#D8B4FE"/>
   <rect x="1221.6" y="56.0" width="17" height="17" rx="3.5" fill="#ECE4FC" opacity="0.68"/>
+  <rect x="1221.6" y="78.8" width="17" height="17" rx="3.5" fill="#ECE4FC" opacity="0.68"/>
   <g class="pac-runner" transform="translate(454.9, 132.9)" style="animation-delay:0.36s"><rect x="-7" y="-7" width="14" height="14" rx="4" fill="#C084FC"/></g>
   <g class="pac-runner" transform="translate(477.7, 132.9)" style="animation-delay:0.27s"><rect x="-7" y="-7" width="14" height="14" rx="4" fill="#A855F7"/></g>
   <g class="pac-runner" transform="translate(500.5, 132.9)" style="animation-delay:0.18s"><rect x="-7" y="-7" width="14" height="14" rx="4" fill="#7C3AED"/></g>
