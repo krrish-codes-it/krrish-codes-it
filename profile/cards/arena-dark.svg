@@ -1639,6 +1639,8 @@
   <rect class="sq eat-89" x="1198.8" y="192.8" width="17" height="17" rx="3.5" fill="#4C1D95" style="--orig:#4C1D95"/>
   <rect x="1221.6" y="56.0" width="17" height="17" rx="3.5" fill="#1B1130" opacity="0.68"/>
   <rect x="1221.6" y="78.8" width="17" height="17" rx="3.5" fill="#1B1130" opacity="0.68"/>
+  <rect x="1221.6" y="101.6" width="17" height="17" rx="3.5" fill="#1B1130" opacity="0.68"/>
+  <circle class="pellet-37" cx="1230.1" cy="110.1" r="2.2" fill="#6D28D9" opacity="0.75"/>
   <g class="pac-runner" transform="translate(454.9, 132.9)" style="animation-delay:0.36s"><rect x="-7" y="-7" width="14" height="14" rx="4" fill="#6D28D9"/></g>
   <g class="pac-runner" transform="translate(477.7, 132.9)" style="animation-delay:0.27s"><rect x="-7" y="-7" width="14" height="14" rx="4" fill="#7C3AED"/></g>
   <g class="pac-runner" transform="translate(500.5, 132.9)" style="animation-delay:0.18s"><rect x="-7" y="-7" width="14" height="14" rx="4" fill="#A855F7"/></g>
