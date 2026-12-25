@@ -47,11 +47,10 @@
   <rect class="sq drop-blk" x="64" y="258" width="66" height="14" rx="3" fill="#D8B4FE" style="animation-delay:0.00s"/>
   <rect class="sq drop-blk" x="64" y="240" width="66" height="14" rx="3" fill="#D8B4FE" style="animation-delay:0.08s"/>
   <rect class="sq drop-blk" x="64" y="222" width="66" height="14" rx="3" fill="#A855F7" style="animation-delay:0.16s"/>
-  <rect class="sq drop-blk" x="64" y="204" width="66" height="14" rx="3" fill="#A855F7" style="animation-delay:0.24s"/>
+  <rect class="sq drop-blk" x="64" y="204" width="66" height="14" rx="3" fill="#7C3AED" style="animation-delay:0.24s"/>
   <rect class="sq drop-blk" x="64" y="186" width="66" height="14" rx="3" fill="#7C3AED" style="animation-delay:0.32s"/>
-  <rect class="sq drop-blk" x="64" y="168" width="66" height="14" rx="3" fill="#7C3AED" style="animation-delay:0.40s"/>
-  <rect class="sq drop-blk" x="64" y="150" width="66" height="14" rx="3" fill="#4C1D95" style="animation-delay:0.48s"/>
-  <text class="num-pop" x="97" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#170B2B" style="animation-delay:0.66s">50</text>
+  <rect class="sq drop-blk" x="64" y="168" width="66" height="14" rx="3" fill="#4C1D95" style="animation-delay:0.40s"/>
+  <text class="num-pop" x="97" y="160" text-anchor="middle" font-size="17" font-weight="700" fill="#170B2B" style="animation-delay:0.58s">21</text>
   <text x="97" y="300" text-anchor="middle" font-size="13" fill="#6B5B8A">Commits</text>
   <rect class="sq drop-blk" x="172" y="258" width="66" height="14" rx="3" fill="#D8B4FE" style="animation-delay:0.22s"/>
   <rect class="sq drop-blk" x="172" y="240" width="66" height="14" rx="3" fill="#A855F7" style="animation-delay:0.30s"/>
@@ -65,11 +64,10 @@
   <text class="num-pop" x="421" y="250" text-anchor="middle" font-size="17" font-weight="700" fill="#170B2B" style="animation-delay:0.84s">0</text>
   <text x="421" y="300" text-anchor="middle" font-size="13" fill="#6B5B8A">Stars</text>
   <rect class="sq drop-blk" x="496" y="258" width="66" height="14" rx="3" fill="#D8B4FE" style="animation-delay:0.88s"/>
-  <rect class="sq drop-blk" x="496" y="240" width="66" height="14" rx="3" fill="#D8B4FE" style="animation-delay:0.96s"/>
-  <rect class="sq drop-blk" x="496" y="222" width="66" height="14" rx="3" fill="#A855F7" style="animation-delay:1.04s"/>
-  <rect class="sq drop-blk" x="496" y="204" width="66" height="14" rx="3" fill="#7C3AED" style="animation-delay:1.12s"/>
-  <rect class="sq drop-blk" x="496" y="186" width="66" height="14" rx="3" fill="#4C1D95" style="animation-delay:1.20s"/>
-  <text class="num-pop" x="529" y="178" text-anchor="middle" font-size="17" font-weight="700" fill="#170B2B" style="animation-delay:1.38s">12</text>
+  <rect class="sq drop-blk" x="496" y="240" width="66" height="14" rx="3" fill="#A855F7" style="animation-delay:0.96s"/>
+  <rect class="sq drop-blk" x="496" y="222" width="66" height="14" rx="3" fill="#7C3AED" style="animation-delay:1.04s"/>
+  <rect class="sq drop-blk" x="496" y="204" width="66" height="14" rx="3" fill="#4C1D95" style="animation-delay:1.12s"/>
+  <text class="num-pop" x="529" y="196" text-anchor="middle" font-size="17" font-weight="700" fill="#170B2B" style="animation-delay:1.30s">6</text>
   <text x="529" y="300" text-anchor="middle" font-size="13" fill="#6B5B8A">Repos</text>
   <line x1="32" y1="316" x2="598" y2="316" stroke="#DDD0F8" stroke-width="1"/>
   <text x="32" y="340" font-size="13" fill="#6B5B8A">Public repos only · Followers: <tspan font-weight="700" fill="#170B2B">1</tspan></text>
