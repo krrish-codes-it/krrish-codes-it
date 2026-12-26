@@ -50,7 +50,7 @@
   <rect class="sq drop-blk" x="64" y="204" width="66" height="14" rx="3" fill="#7C3AED" style="animation-delay:0.24s"/>
   <rect class="sq drop-blk" x="64" y="186" width="66" height="14" rx="3" fill="#7C3AED" style="animation-delay:0.32s"/>
   <rect class="sq drop-blk" x="64" y="168" width="66" height="14" rx="3" fill="#4C1D95" style="animation-delay:0.40s"/>
-  <text class="num-pop" x="97" y="160" text-anchor="middle" font-size="17" font-weight="700" fill="#170B2B" style="animation-delay:0.58s">21</text>
+  <text class="num-pop" x="97" y="160" text-anchor="middle" font-size="17" font-weight="700" fill="#170B2B" style="animation-delay:0.58s">27</text>
   <text x="97" y="300" text-anchor="middle" font-size="13" fill="#6B5B8A">Commits</text>
   <rect class="sq drop-blk" x="172" y="258" width="66" height="14" rx="3" fill="#D8B4FE" style="animation-delay:0.22s"/>
   <rect class="sq drop-blk" x="172" y="240" width="66" height="14" rx="3" fill="#A855F7" style="animation-delay:0.30s"/>
